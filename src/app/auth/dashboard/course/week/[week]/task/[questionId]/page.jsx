@@ -16,6 +16,12 @@ import { useXapiTracking } from "@/hooks/useXapiTracking";
 import { useUser } from "@/hooks/useUser";
 import CelebrationEffect from "@/components/ui/CelebrationEffect";
 
+// ─── FEATURE FLAGS ───────────────────────────────────────────────────────────
+// Set ke `true` untuk menampilkan kembali tabel auto scoring & XP di task coding
+const ENABLE_AUTOSCORING = false;
+const ENABLE_GAMIFICATION = false;
+// ─────────────────────────────────────────────────────────────────────────────
+
 export default function CodeRunnerPage() {
   const { week, questionId } = useParams();
   const weekKey = Array.isArray(week) ? week[0] : week;
@@ -152,7 +158,10 @@ export default function CodeRunnerPage() {
       const currentLevel = resData.gamification?.userGamification?.level || 1;
 
       setSubmitStatus({ 
-        success: `Jawaban berhasil dikirim! Anda mendapatkan +${xpEarned} XP. (Level saat ini: ${currentLevel})` 
+        // ENABLE_GAMIFICATION = false → XP & level info disembunyikan dari pesan
+        success: ENABLE_GAMIFICATION
+          ? `Jawaban berhasil dikirim! Anda mendapatkan +${xpEarned} XP. (Level saat ini: ${currentLevel})`
+          : `Jawaban berhasil dikirim!`
       });
       setShowCelebration(true);
       
@@ -178,15 +187,16 @@ export default function CodeRunnerPage() {
           <Text size="sm" c="dark.5">Week {weekKey}</Text>
           <Text size="sm" fw={800} c="dark.9">{question.title}</Text>
         </Breadcrumbs>
-        <Group justify="space-between" align="center">
-          <Title order={3}>{question.title}</Title>
-          <Group gap="xs">
-             <Badge color="blue" variant="light">{question.difficulty || 'MEDIUM'}</Badge>
-             {question.submission && question.submission.grade !== null && (
-               <Badge color="green" variant="filled">Scored: {question.submission.grade}/10</Badge>
-             )}
+          <Group justify="space-between" align="center">
+            <Title order={3}>{question.title}</Title>
+            <Group gap="xs">
+               <Badge color="blue" variant="light">{question.difficulty || 'MEDIUM'}</Badge>
+               {/* ENABLE_AUTOSCORING = false → badge skor disembunyikan */}
+               {ENABLE_AUTOSCORING && question.submission && question.submission.grade !== null && (
+                 <Badge color="green" variant="filled">Scored: {question.submission.grade}/10</Badge>
+               )}
+            </Group>
           </Group>
-        </Group>
       </Box>
 
       {/* Main Split Layout */}
@@ -284,8 +294,8 @@ export default function CodeRunnerPage() {
         <Grid.Col span={{ base: 12, md: 6 }} h="100%">
           <Paper withBorder p="md" h="100%" radius="md" bg="gray.1" style={{ display: 'flex', flexDirection: 'column' }}>
             <ScrollArea flex={1}>
-              {/* EXCEL STYLE GRADING TABLE */}
-              {results && (
+              {/* ENABLE_AUTOSCORING = false → tabel penilaian Excel disembunyikan */}
+              {ENABLE_AUTOSCORING && results && (
                 <Box mb="xl">
                   <Table withTableBorder withColumnBorders size="xs" bg="white">
                     <Table.Thead bg="#92d050">
@@ -337,7 +347,7 @@ export default function CodeRunnerPage() {
                     </Alert>
                   )}
                 </Box>
-              )}
+              )}{/* end ENABLE_AUTOSCORING */}
 
               {!results && !isRunning && (
                 <Box ta="center" py={100} c="dimmed">

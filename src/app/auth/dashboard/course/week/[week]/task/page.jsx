@@ -8,6 +8,11 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { useXapiTracking } from "@/hooks/useXapiTracking";
 
+// ─── FEATURE FLAGS ───────────────────────────────────────────────────────────
+// Set ke `true` untuk menampilkan kembali kartu skor & breakdown nilai
+const ENABLE_AUTOSCORING = false;
+// ─────────────────────────────────────────────────────────────────────────────
+
 const ProjectItem = ({ project, isSelected, onSelect, disabled }) => (
   <Card
     withBorder
@@ -432,6 +437,8 @@ export default function CodingTaskSubmissionPage() {
         ) : null}
       </Title>
 
+      {/* ENABLE_AUTOSCORING = false → kartu Total Skor & Progress disembunyikan */}
+      {ENABLE_AUTOSCORING && (
       <Grid mt="md">
         <Grid.Col span={{ base: 12, sm: 6 }}>
           <Card withBorder radius="md" p="md" style={{ background: "linear-gradient(135deg, #e6fcf5 0%, #ffffff 100%)", borderLeft: "5px solid #20c997" }}>
@@ -456,6 +463,7 @@ export default function CodingTaskSubmissionPage() {
           </Card>
         </Grid.Col>
       </Grid>
+      )}{/* end ENABLE_AUTOSCORING */}
       <Paper withBorder p="lg" mt="md">
         <Box mb="md">
           <Text fw={500}>Instruksi & Pengumpulan Per Soal</Text>
@@ -561,7 +569,8 @@ export default function CodingTaskSubmissionPage() {
                         </Badge>
                       )}
                     </Group>
-                    {state?.submission && (
+                    {/* ENABLE_AUTOSCORING = false → box breakdown nilai disembunyikan */}
+                    {ENABLE_AUTOSCORING && state?.submission && (
                       <Box mt="md" p="md" style={{ backgroundColor: "#ffffff", borderRadius: "12px", border: "2px solid #e9ecef", boxShadow: "0 4px 12px rgba(0,0,0,0.05)" }}>
                         <Group justify="space-between" mb="sm">
                           <Text fw={900} size="lg" style={{ color: "#000000" }}>
@@ -586,10 +595,8 @@ export default function CodingTaskSubmissionPage() {
                             <Text fw={900} size="lg" c="grape">{state.submission.score_structure ?? 0}/2</Text>
                           </Paper>
                         </Group>
-
-
                       </Box>
-                    )}
+                    )}{/* end ENABLE_AUTOSCORING */}
 
                     {state?.status?.success && (
                       <Alert color="teal" title="Sukses" mt="md">
@@ -615,9 +622,9 @@ export default function CodingTaskSubmissionPage() {
                           variant={isLocked ? "light" : "filled"}
                           leftSection={<IconPlayerPlay size={16} />}
                         >
-                          {isLocked 
+                        {isLocked 
                             ? (state?.submission?.is_final ? "Jawaban Sudah Final (Terkunci)" : "Batas Percobaan Habis (Terkunci)")
-                            : state?.submission?.attempts > 0 ? "Kirim Ulang & Cek Nilai (Maks 3x)" : "Kumpulkan & Cek Nilai"}
+                            : "Kumpulkan Jawaban"}
                         </Button>
                         
                         {!isLocked && !chosenProject && (

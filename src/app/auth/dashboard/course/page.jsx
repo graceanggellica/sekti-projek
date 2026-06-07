@@ -7,7 +7,6 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useXapiTracking } from "@/hooks/useXapiTracking";
 import { useUser } from "@/hooks/useUser";
-import { title } from "node:process";
 
 // Helper dan konstanta tidak berubah
 const slugify = (str) =>

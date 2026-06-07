@@ -16,6 +16,13 @@ import { useRouter } from "next/navigation";
 import { useUser } from "@/hooks/useUser";
 import RobotLoader from "@/components/RobotLoader";
 
+// ─── FEATURE FLAG ───────────────────────────────────────────────────────────
+// Set ke `true` untuk mengaktifkan kembali halaman Leaderboard
+const ENABLE_GAMIFICATION = false;
+// ─────────────────────────────────────────────────────────────────────────────
+
+
+
 /* ── helpers ──────────────────────────────────────────────── */
 const XP_PER_LEVEL = 100;
 
@@ -145,6 +152,13 @@ export default function LeaderboardPage() {
   const [selectedUser, setSelectedUser] = useState(null);
   const [searchTerm, setSearchTerm]   = useState("");
   const [legendOpened, setLegendOpened] = useState(false);
+
+  // ENABLE_GAMIFICATION = false → redirect ke dashboard, halaman tidak dapat diakses
+  useEffect(() => {
+    if (!ENABLE_GAMIFICATION) {
+      router.replace("/auth/dashboard");
+    }
+  }, []);
 
   useEffect(() => {
     if (!currentUser) return; // Wait for user data to load

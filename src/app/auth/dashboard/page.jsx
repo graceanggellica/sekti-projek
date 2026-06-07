@@ -18,6 +18,13 @@ import { notifications } from "@mantine/notifications";
 import { ResponsiveContainer, PieChart, Pie, Cell, BarChart, CartesianGrid, XAxis, YAxis, Tooltip as RechartsTooltip, Bar } from "recharts";
 import RouteSkeleton from "@/components/loading/RouteSkeleton";
 
+// ─── FEATURE FLAGS ───────────────────────────────────────────────────────────
+// Set ke `true` untuk menampilkan kembali fitur gamifikasi di dashboard
+const ENABLE_GAMIFICATION = false;
+// Set ke `true` untuk menampilkan kembali hasil auto scoring di task coding
+const ENABLE_AUTOSCORING = false;
+// ─────────────────────────────────────────────────────────────────────────────
+
 export default function MahasiswaDashboard() {
   const router = useRouter();
   const { user } = useUser();
@@ -507,7 +514,9 @@ export default function MahasiswaDashboard() {
       </Grid>
 
 
-      {/* ─── SECTION UTAMA: ULTRA-AESTHETIC DRIBBBLE ANALYTICS (ULTRA-COMPACT) ─── */}
+      {/* ─── SECTION UTAMA: GAMIFIKASI (XP / RANK / LEVEL) ─── */}
+      {/* ENABLE_GAMIFICATION = false → section ini disembunyikan dari UI */}
+      {ENABLE_GAMIFICATION && (
       <Box
         mb={20}
         style={{
@@ -750,6 +759,7 @@ export default function MahasiswaDashboard() {
           </Grid>
         </Box>
       </Box>
+      )}{/* end ENABLE_GAMIFICATION */}
 
       {/* ─── SECTION BAWAH: TASK SPLIT VIEW (CARDLESS - COMPACT) ─── */}
       <Grid gutter={12}>
@@ -1221,49 +1231,53 @@ export default function MahasiswaDashboard() {
                 <Stack gap="xl">
                   {/* Score Card for Quiz/Code */}
                   {!isRead ? (
-                    <Grid gutter="md">
-                      <Grid.Col span={6}>
-                        <Paper p="md" radius="xl" bg={lightBg} style={{ border: `1px solid var(--mantine-color-${mainColor}-2)`, height: "100%" }}>
-                          <Stack gap={4} align="center" justify="center" h="100%">
-                            <Text size="10px" fw={900} c={`${mainColor}.7`} tt="uppercase" ls={1}>Skor Utama</Text>
-                            <Text fw={900} size={42} lh={1} c={`${mainColor}.9`}>{detailModal.cognitive || 0}</Text>
-                          </Stack>
-                        </Paper>
-                      </Grid.Col>
-                      <Grid.Col span={6}>
-                        <Paper p="md" radius="xl" bg={lightBg} style={{ border: `1px solid var(--mantine-color-${mainColor}-2)`, height: "100%" }}>
-                          <Stack gap={4} align="center" justify="center" h="100%">
-                            <Text size="10px" fw={900} c={`${mainColor}.7`} tt="uppercase" ls={1}>Speed Bonus</Text>
-                            <Group gap={6} align="flex-end" justify="center">
-                              <Text fw={900} size={42} lh={1} c={`${mainColor}.9`}>+{detailModal.active || 0}</Text>
-                              <IconBolt size={24} color={`var(--mantine-color-${mainColor}-5)`} style={{ marginBottom: 6 }} />
-                            </Group>
-                          </Stack>
-                        </Paper>
-                        {!isRead && (
-                          <Box mt="md">
-                            <Text fw={600}>Informasi Aktivitas</Text>
-                            <Text>Nilai Diperoleh: {detailModal.score}</Text>
-                            <Text>Score: {detailModal.score}</Text>
-                            <Text>XP: {detailModal.xp}</Text>
-                            <Text>Status: {detailModal.status}</Text>
-                            <Text>Deadline: {detailModal.deadlineDate} {detailModal.deadlineTime}</Text>
-                            <Text>Tanggal Pengumpulan: {detailModal.submissionDate}</Text>
-                            <Text>Jam Pengumpulan: {detailModal.submissionTime}</Text>
-                            <Text>Terakhir Dikerjakan: {detailModal.lastActivity}</Text>
-                          </Box>
+                    <Stack gap="md">
+                      <Grid gutter="md">
+                        <Grid.Col span={ENABLE_GAMIFICATION ? 6 : 12}>
+                          <Paper p="md" radius="xl" bg={lightBg} style={{ border: `1px solid var(--mantine-color-${mainColor}-2)`, height: "100%" }}>
+                            <Stack gap={4} align="center" justify="center" h="100%">
+                              <Text size="10px" fw={900} c={`${mainColor}.7`} tt="uppercase" ls={1}>Skor Utama</Text>
+                              <Text fw={900} size={42} lh={1} c={`${mainColor}.9`}>{detailModal.cognitive || 0}</Text>
+                            </Stack>
+                          </Paper>
+                        </Grid.Col>
+                        {ENABLE_GAMIFICATION && (
+                          <Grid.Col span={6}>
+                            <Paper p="md" radius="xl" bg={lightBg} style={{ border: `1px solid var(--mantine-color-${mainColor}-2)`, height: "100%" }}>
+                              <Stack gap={4} align="center" justify="center" h="100%">
+                                <Text size="10px" fw={900} c={`${mainColor}.7`} tt="uppercase" ls={1}>Speed Bonus</Text>
+                                <Group gap={6} align="flex-end" justify="center">
+                                  <Text fw={900} size={42} lh={1} c={`${mainColor}.9`}>+{detailModal.active || 0}</Text>
+                                  <IconBolt size={24} color={`var(--mantine-color-${mainColor}-5)`} style={{ marginBottom: 6 }} />
+                                </Group>
+                              </Stack>
+                            </Paper>
+                          </Grid.Col>
                         )}
-                        {isRead && (
-                          <Box mt="md">
-                            <Text fw={600}>Progres Materi</Text>
-                            <Text>Status: {detailModal.progressStatus}</Text>
-                            <Text>Persentase: {detailModal.progressPercent}%</Text>
-                            <Text>XP: {detailModal.xp}</Text>
-                            <Text>Terakhir Diakses: {detailModal.lastAccess}</Text>
-                          </Box>
-                        )}
-                      </Grid.Col>
-                    </Grid>
+                      </Grid>
+                      {!isRead && (
+                        <Box mt="xs">
+                          <Text fw={600}>Informasi Aktivitas</Text>
+                          <Text>Nilai Diperoleh: {detailModal.score}</Text>
+                          <Text>Score: {detailModal.score}</Text>
+                          {ENABLE_GAMIFICATION && <Text>XP: {detailModal.xp}</Text>}
+                          <Text>Status: {detailModal.status}</Text>
+                          <Text>Deadline: {detailModal.deadlineDate} {detailModal.deadlineTime}</Text>
+                          <Text>Tanggal Pengumpulan: {detailModal.submissionDate}</Text>
+                          <Text>Jam Pengumpulan: {detailModal.submissionTime}</Text>
+                          <Text>Terakhir Dikerjakan: {detailModal.lastActivity}</Text>
+                        </Box>
+                      )}
+                      {isRead && (
+                        <Box mt="xs">
+                          <Text fw={600}>Progres Materi</Text>
+                          <Text>Status: {detailModal.progressStatus}</Text>
+                          <Text>Persentase: {detailModal.progressPercent}%</Text>
+                          {ENABLE_GAMIFICATION && <Text>XP: {detailModal.xp}</Text>}
+                          <Text>Terakhir Diakses: {detailModal.lastAccess}</Text>
+                        </Box>
+                      )}
+                    </Stack>
                   ) : (
                     <Paper p="lg" radius="xl" bg={lightBg} style={{ border: `1px solid var(--mantine-color-${mainColor}-2)` }}>
                       <Group gap="md" align="center" justify="center">
@@ -1279,7 +1293,7 @@ export default function MahasiswaDashboard() {
                   )}
 
                   {/* Total XP Bar (if not read) */}
-                  {!isRead && (
+                  {!isRead && ENABLE_GAMIFICATION && (
                     <Box>
                       <Group justify="space-between" mb={10}>
                         <Text size="sm" fw={800} c="dark.9">Total XP Didapat</Text>

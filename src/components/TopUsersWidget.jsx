@@ -5,6 +5,11 @@ import { useState, useEffect } from "react";
 import { Card, Title, Text, Group, Stack, Badge, Loader, Alert, Table, ThemeIcon, Box } from "@mantine/core";
 import { IconTrophy, IconActivity, IconUser, IconMedal } from "@tabler/icons-react";
 
+// ─── FEATURE FLAG ───────────────────────────────────────────────────────────
+// Set ke `true` untuk menampilkan kembali widget Top Leaderboard di dashboard
+const ENABLE_GAMIFICATION = false;
+// ─────────────────────────────────────────────────────────────────────────────
+
 const DEFAULT_LEADERBOARD_CUTOFF_DATE = "2025-09-20";
 const LEADERBOARD_CUTOFF_DATE = process.env.NEXT_PUBLIC_LEADERBOARD_CUTOFF_DATE || DEFAULT_LEADERBOARD_CUTOFF_DATE;
 
@@ -41,6 +46,9 @@ const TopUsersWidget = ({ userClass }) => {
       fetchTopUsers();
     }
   }, [userClass]);
+
+  // ENABLE_GAMIFICATION = false → widget tidak dirender sama sekali
+  if (!ENABLE_GAMIFICATION) return null;
 
   // Jangan render jika bukan kelas DS
   if (userClass !== "DS") {
