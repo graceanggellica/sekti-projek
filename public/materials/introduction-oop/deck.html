@@ -1,0 +1,284 @@
+<!-- Slide 1: Cover -->
+<section>
+  <h2 class="text-4xl font-bold">Pemrograman Berorientasi Objek</h2>
+  <p class="mt-4 text-lg">Introduction to OOP</p>
+  <img src="/materials/introduction-oop/assets/structured-programing.png" alt="Cover OOP" class="mx-auto mt-6 rounded-2xl shadow-xl" />
+</section>
+
+<!-- Slide 2: Syllabus -->
+<section>
+  <h3 class="text-3xl font-semibold">Syllabus</h3>
+  <div class="grid grid-cols-2 gap-6 mt-4 text-left">
+    <ul class="list-disc ml-6 space-y-2">
+      <li>Introduction to OOP</li>
+      <li>Class and Object</li>
+      <li>Encapsulation</li>
+      <li>Class Relationship</li>
+      <li>Inheritance</li>
+      <li>Abstract Class and Interface</li>
+      <li>Polymorphism</li>
+    </ul>
+    <ul class="list-disc ml-6 space-y-2">
+      <li>Static and Collection</li>
+      <li>Exception</li>
+      <li>MVC Architecture</li>
+      <li>GUI</li>
+      <li>JDBC</li>
+    </ul>
+  </div>
+</section>
+
+<!-- Slide 3: Grading Component -->
+<section>
+  <h3 class="text-3xl font-semibold">Grading Component</h3>
+  <ul class="list-disc ml-6 mt-4 space-y-2">
+    <li>Practicum per Week (12x) start at 2<sup>nd</sup> week: 24%</li>
+    <li>Quiz / Assignment @ LMS: 16%</li>
+    <li>UTS: 20%</li>
+    <li>Project Application: 30%</li>
+    <li>Project Documentation: 5%</li>
+    <li>Attendance / Coding Test: 5%</li>
+  </ul>
+</section>
+
+<!-- Slide 4: Introduction to OOP -->
+<section>
+  <h3 class="text-3xl font-semibold">Introduction to OOP</h3>
+  <ul class="list-disc ml-6 mt-4 space-y-2">
+    <li>Difference between structural programming and OOP</li>
+    <li>Basic terminology in OOP</li>
+    <li>The advantage and disadvantage of OOP</li>
+    <li>Four design principles of OOP</li>
+  </ul>
+</section>
+
+<!-- Slide 5: Structured Programming (diagram) -->
+<section>
+  <h3 class="text-3xl font-semibold">Structured Programming</h3>
+  <img src="/materials/introduction-oop/assets/structured-programing.png" alt="Structured Programming Diagram" class="mx-auto mt-6 rounded-2xl shadow-xl max-h-[70vh]" />
+</section>
+
+<!-- Slide 6: Structured Programming (points) -->
+<section>
+  <h3 class="text-3xl font-semibold">Structured Programming</h3>
+  <ul class="list-disc ml-6 mt-4 space-y-2">
+    <li>Using function</li>
+    <li>Function & program is divided into modules</li>
+    <li>Every module has its own data and function which can be called by other modules</li>
+  </ul>
+</section>
+
+<!-- Slide 7: Object Oriented Programming (diagram) -->
+<section data-auto-animate>
+  <h3 class="text-3xl font-semibold">Object Oriented Programming</h3>
+
+  <div class="mx-auto mt-6 max-w-5xl">
+    <svg viewBox="0 0 900 480" role="img" aria-label="Three objects with data & function and message arrows">
+      <defs>
+        <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L9,3 L0,6 Z" fill="#111" />
+        </marker>
+        <style>
+          .obj {
+            fill: #fff;
+            stroke: #111;
+            stroke-width: 2;
+          }
+          .label {
+            font: 16px/1.2 ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto;
+          }
+          .title {
+            font-weight: 700;
+            fill: #111;
+          }
+          .box {
+            fill: #fff;
+            stroke: #111;
+          }
+          .arrow {
+            stroke: #111;
+            stroke-width: 2;
+            fill: none;
+            marker-end: url(#arrow);
+          }
+        </style>
+      </defs>
+
+      <!-- Object 1 -->
+      <ellipse class="obj" cx="180" cy="200" rx="130" ry="80"></ellipse>
+      <text class="label title" x="120" y="70">Object 1</text>
+      <rect class="box" x="130" y="175" width="100" height="28" rx="4"></rect>
+      <text class="label" x="160" y="194">Data</text>
+      <rect class="box" x="130" y="210" width="100" height="28" rx="4"></rect>
+      <text class="label" x="148" y="229">Function</text>
+
+      <!-- Object 2 -->
+      <ellipse class="obj" cx="720" cy="200" rx="130" ry="80"></ellipse>
+      <text class="label title" x="680" y="70">Object 2</text>
+      <rect class="box" x="670" y="175" width="100" height="28" rx="4"></rect>
+      <text class="label" x="702" y="194">Data</text>
+      <rect class="box" x="670" y="210" width="100" height="28" rx="4"></rect>
+      <text class="label" x="688" y="229">Function</text>
+
+      <!-- Object 3 -->
+      <ellipse class="obj" cx="450" cy="370" rx="130" ry="80"></ellipse>
+      <text class="label title" x="410" y="320">Object 3</text>
+      <rect class="box" x="400" y="345" width="100" height="28" rx="4"></rect>
+      <text class="label" x="432" y="364">Data</text>
+      <rect class="box" x="400" y="380" width="100" height="28" rx="4"></rect>
+      <text class="label" x="418" y="399">Function</text>
+
+      <!-- Arrows (messages) -->
+      <path class="arrow" d="M310,200 C400,200 600,200 590,200"></path>
+      <!-- Obj1 -> Obj2 -->
+      <path class="arrow" d="M250,260 C300,320 360,340 390,350"></path>
+      <!-- Obj1 -> Obj3 -->
+      <path class="arrow" d="M650,260 C600,320 540,340 510,350"></path>
+      <!-- Obj2 -> Obj3 -->
+    </svg>
+  </div>
+
+  <aside class="notes">Tiga objek masing-masing punya Data & Function (methods). Panah = pesan/metode yang dipanggil antar objek.</aside>
+</section>
+
+<!-- Slide 8: OOP (points) -->
+<section>
+  <h3 class="text-3xl font-semibold">OOP</h3>
+  <ul class="list-disc ml-6 mt-4 space-y-2">
+    <li>Objects have both data and methods</li>
+    <li>Objects of the same class have the same data elements and methods</li>
+    <li>Objects send and receive messages to invoke actions</li>
+    <li>The real world can be accurately described as a collection of objects that interact</li>
+  </ul>
+</section>
+
+<!-- Slide 9: Basic Terminology in OOP -->
+<section>
+  <h3 class="text-3xl font-semibold">Basic Terminology in OOP</h3>
+  <ul class="list-disc ml-6 mt-4 space-y-2">
+    <li><b>Object:</b> a real world entity such as pen, laptop, car, bed, keyboard, mouse, chair, transaction, user</li>
+    <li><b>Class:</b> a group or type of similar objects</li>
+    <li>
+      <b>Method:</b> what an object can do
+      <ul class="list-disc ml-8 text-sm">
+        <li>A car can turn right, turn left, stop, etc</li>
+      </ul>
+    </li>
+    <li>
+      <b>Attribute:</b> what an object can have
+      <ul class="list-disc ml-8 text-sm">
+        <li>A student can have name, id, grade, etc</li>
+      </ul>
+    </li>
+  </ul>
+</section>
+
+<!-- Slide 10 -->
+<section>
+  <h3 class="text-3xl font-semibold">The Advantage of OOP</h3>
+  <ul class="list-disc ml-6 mt-4 space-y-4">
+    <li><b>Code Reuse and Recycling:</b> Objects created for OOP can easily be reused in other programs.</li>
+    <li><b>Abstraction:</b> Once an Object is created, knowledge of its implementation is not necessary for its use.</li>
+    <li><b>Data Hiding:</b> Objects can hide parts of themselves, preventing tampering.</li>
+  </ul>
+</section>
+
+<!-- Slide 11 -->
+<section>
+  <h3 class="text-3xl font-semibold">The Advantage of OOP (Cont.)</h3>
+  <ul class="list-disc ml-6 mt-4 space-y-4">
+    <li><b>Design Benefits:</b> Better planning & design, fewer flaws.</li>
+    <li><b>Software Maintenance:</b> Easier to modify and maintain than non-OOP programs.</li>
+  </ul>
+</section>
+
+<!-- Slide 12 -->
+<section>
+  <h3 class="text-3xl font-semibold">The Disadvantage of OOP</h3>
+  b
+  <ul class="list-disc ml-6 mt-4 space-y-4">
+    <li><b>Size:</b> Object Oriented programs are much larger than other programs.</li>
+    <li><b>Effort:</b> Object Oriented programs require a lot of work to create.</li>
+    <li><b>Speed:</b> Object Oriented programs are slower than other programs, partially because of their size. Also, OOP demands more system resources, thus slowing the program down.</li>
+  </ul>
+</section>
+
+<!-- Slide 13 -->
+<section>
+  <h3 class="text-3xl font-semibold">Design Principles of OOP</h3>
+  <ul class="list-disc ml-6 mt-4 space-y-3">
+    <li>Abstraction</li>
+    <li>Encapsulation</li>
+    <li>Inheritance</li>
+    <li>Polymorphism</li>
+  </ul>
+</section>
+
+<!-- Slide 14 -->
+<section>
+  <h3 class="text-3xl font-semibold">Abstraction</h3>
+  <ul class="list-disc ml-6 mt-4 space-y-3">
+    <li>Focus only on the important facts about the problem at hand to design, produce, and describe so that it can be easily used without knowing the details of how it works.</li>
+  </ul>
+
+  <h3 class="text-3xl font-semibold">Analogy</h3>
+  <ul class="list-disc ml-6 mt-2 space-y-2">
+    <li>When you drive a car, you don’t have to know how the gasoline and air are mixed and ignited.</li>
+    <li>Instead you only have to know how to use the controls.</li>
+  </ul>
+</section>
+
+<!-- Slide 15 -->
+<section>
+  <h3 class="text-3xl font-semibold">Encapsulation</h3>
+  <ul class="list-disc ml-6 mt-4 space-y-3">
+    <li>Also known as data hiding</li>
+    <li>Only object’s methods can modify its data</li>
+  </ul>
+
+  <h3 class="text-3xl font-semibold">Analogy</h3>
+  <ul class="list-disc ml-6 mt-2 space-y-2">
+    <li>ATM can only update the account of the card owner.</li>
+  </ul>
+</section>
+
+<!-- Slide 16 -->
+<section>
+  <h3 class="text-3xl font-semibold">Inheritance</h3>
+  <ul class="list-disc ml-6 mt-4 space-y-3">
+    <li>A way of organizing classes</li>
+    <li>Classes with properties in common can be grouped so that their common properties are only defined once.</li>
+    <li><b>Superclass</b> – inherit its attributes &amp; methods to the subclass(es).</li>
+    <li><b>Subclass</b> – can inherit all its superclass attributes &amp; methods besides having its own unique attributes &amp; methods.</li>
+  </ul>
+</section>
+
+<!-- Slide 17 -->
+<section>
+  <img src="/materials/introduction-oop/assets/inheritance.png" alt="Structured Programming Diagram" class="mx-auto mt-6 rounded-2xl shadow-xl max-h-[70vh]" />
+</section>
+
+<!-- Slide 18 -->
+<section>
+  <h3 class="text-3xl font-semibold">Polymorphism</h3>
+  <ul class="list-disc ml-6 mt-4 space-y-3">
+    <li>The same object or behaviour can have more than one interpretation in different context</li>
+    <li>
+      <b>Example:</b>
+      <ul class="list-disc ml-6 mt-2 space-y-2 text-sm">
+        <li>A shape can be a triangle, a square or a circle</li>
+        <li>Each creature moves differently: fish swim, birds fly, etc.</li>
+      </ul>
+    </li>
+  </ul>
+</section>
+
+<!-- Slide 19 -->
+<section>
+  <h2 class="text-4xl font-bold">Questions?</h2>
+</section>
+
+<!-- Slide 20 -->
+<section>
+  <h2 class="text-4xl font-bold">Thank You</h2>
+</section>

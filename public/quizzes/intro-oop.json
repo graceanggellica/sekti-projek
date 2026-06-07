@@ -1,0 +1,78 @@
+{
+  "id": "intro-oop",
+  "title": "QUIZ - Introduction to OOP",
+  "description": "Kuis konsep dasar OOP",
+  "timeLimit": 5,
+  "questions": [
+    {
+      "id": 1,
+      "type": "multiple_choice",
+      "question": "Abstraksi merupakan proses dimana kita hanya memperlihatkan data yang relevan, dan menyembunyikan detail dari objek pada pengguna.",
+      "options": ["True", "False"],
+      "correctAnswer": 0
+    },
+    {
+      "id": 2,
+      "type": "multiple_choice",
+      "question": "Atribut adalah …",
+      "options": ["Property", "Instance", "Method", "Class"],
+      "correctAnswer": 0
+    },
+    {
+      "id": 3,
+      "type": "multiple_choice",
+      "question": "Behaviour adalah …",
+      "options": ["Property", "Instance", "Method", "Class"],
+      "correctAnswer": 2
+    },
+    {
+      "id": 4,
+      "type": "multiple_choice",
+      "question": "Inheritance/pewarisan pada pemrograman, erat dengan cara untuk mewariskan atribut dan method dari sebuah class ke class lain.",
+      "options": ["True", "False"],
+      "correctAnswer": 0
+    },
+    {
+      "id": 5,
+      "type": "multiple_choice",
+      "question": "Ketika login ke sebuah aplikasi, pengguna hanya memasukkan username dan password. Proses autentikasi di belakang layar disembunyikan dari pengguna. Prinsip OOP yang diterapkan adalah …",
+      "options": ["Polymorphism", "Inheritance", "Abstraction", "Encapsulating"],
+      "correctAnswer": 2
+    },
+    {
+      "id": 6,
+      "type": "multiple_choice",
+      "question": "Object adalah …",
+      "options": ["Property", "Instance", "Method", "Class"],
+      "correctAnswer": 1
+    },
+    {
+      "id": 7,
+      "type": "multiple_choice",
+      "question": "Objek merupakan penggambaran dari sesuatu yang mewakili sesuatu tersebut pada dunia nyata.",
+      "options": ["True", "False"],
+      "correctAnswer": 0
+    },
+    {
+      "id": 8,
+      "type": "multiple_choice",
+      "question": "Pilihlah yang bukan merupakan 4 konsep pada OOP.",
+      "options": ["Inheritance", "Encapsulating", "Abstraction", "Polymorphism"],
+      "correctAnswer": 1
+    },
+    {
+      "id": 9,
+      "type": "multiple_choice",
+      "question": "Polymorphism merujuk pada kemampuan paradigma OOP untuk membedakan object dengan nama yang sama.",
+      "options": ["True", "False"],
+      "correctAnswer": 1
+    },
+    {
+      "id": 10,
+      "type": "multiple_choice",
+      "question": "Reduce complexity merupakan keuntungan dari penggunaan konsep abstraksi.",
+      "options": ["True", "False"],
+      "correctAnswer": 0
+    }
+  ]
+}

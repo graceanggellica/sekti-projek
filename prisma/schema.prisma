@@ -1,0 +1,814 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "binary"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// *
+/// * =========================
+/// * Core Auth/User
+/// * =========================
+model users {
+  id                          String                        @id
+  name                        String
+  email                       String                        @unique
+  password                    String
+  role                        Role                          @default(MAHASISWA)
+  kelas                       String?
+  github                      String?
+  group_id                    Int?
+  group                       groups?                       @relation(fields: [group_id], references: [id])
+  created_at                  DateTime                      @default(now())
+  performance                 PerformanceLevel?
+  aiAssists                   AiAssist[]                    @relation("UserAiAssists")
+  aiAutomatedFeedbacks        AiAutomatedFeedback[]
+  aiChatSessions              AiChatSession[]
+  aiQuestionAnswers           AiQuestionAnswer[]            @relation("UserQuestionAnswers")
+  codingTaskSubmissions       CodingTaskSubmission[]
+  dosen                       dosen?
+  eqMetrics                   EqMetrics?
+  eqMetricsHistory            EqMetricsHistory[]
+  gamification_coding_records gamification_coding_records[]
+  gamification_quiz_records   gamification_quiz_records[]
+  mahasiswa                   mahasiswa?
+  sessions                    Session[]                     @relation("UserSessions")
+  user_gamification           user_gamification?
+  materialProgress            UserMaterialProgress[]
+  userMetrics                 UserMetrics?
+  userMetricsHistory          UserMetricsHistory[]
+  quizAttempts                UserQuizAttempt[]
+  videoProgress               UserVideoProgress[]
+  weekFeedbacks               WeekFeedback[]
+  workspaces                  Workspace[]
+  workspaceProjects           WorkspaceProject[]
+  xapiStatements              XapiStatement[]               @relation("UserXapiStatements")
+
+  @@map("users")
+}
+
+/// *
+/// * =========================
+/// * Aktor: Mahasiswa & Dosen
+/// * =========================
+model mahasiswa {
+  nim           String   @id
+  user_id       String   @unique
+  major         String?
+  semester      Int?
+  faculty       String?
+  phone         String?
+  avatarDataUrl String?
+  created_at    DateTime @default(now())
+  className     String?
+  user          users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("mahasiswa")
+}
+
+model dosen {
+  nidn          String   @id
+  user_id       String   @unique
+  jabatan       String?
+  departemen    String?
+  phone         String?
+  avatarDataUrl String?
+  created_at    DateTime @default(now())
+  user          users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("dosen")
+}
+
+/// *
+/// * =========================
+/// * Progress materi & kuis
+/// * =========================
+model UserMaterialProgress {
+  user_id       String
+  material_slug String
+  last_slide    Int       @default(0)
+  total_slides  Int       @default(0)
+  updated_at    DateTime  @updatedAt
+  completed_at  DateTime? @db.Timestamptz(6)
+  material      Material  @relation(fields: [material_slug], references: [slug], onDelete: Cascade, map: "user_material_progress_material_fk")
+  user          users     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@id([user_id, material_slug])
+  @@map("user_material_progress")
+}
+
+model UserQuizAttempt {
+  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id     String
+  quiz_id     String
+  status      AttemptStatus @default(DRAFT)
+  score       Int?
+  correct     Int?
+  total       Int?
+  started_at  DateTime?
+  finished_at DateTime?
+  user_answers Json?
+  created_at  DateTime      @default(now())
+  quiz        Quiz          @relation(fields: [quiz_id], references: [id], onDelete: Cascade, map: "user_quiz_attempts_quiz_fk")
+  user        users         @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, quiz_id], map: "user_quiz_attempts_user_quiz_idx")
+  @@map("user_quiz_attempts")
+}
+
+/// *
+/// * =========================
+/// * Learning Content
+/// * =========================
+model Material {
+  slug        String                 @id
+  title       String
+  description String?
+  deckFile    String?
+  pdfUrl      String?
+  totalSlides Int?
+  created_at  DateTime               @default(now()) @db.Timestamptz(6)
+  className   String?
+  slides      MaterialSlide[]
+  progress    UserMaterialProgress[]
+  weeks       Week[]                 @relation("WeekMaterial")
+
+  @@map("materials")
+}
+
+model MaterialSlide {
+  id            String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  material_slug String
+  page_index    Int
+  assetUrl      String?           @map("image_url")
+  created_at    DateTime          @default(now()) @db.Timestamptz(6)
+  kind          MaterialSlideKind @default(PDF_PAGE)
+  payload       Json?
+  updated_at    DateTime          @updatedAt @db.Timestamptz(6)
+  material      Material          @relation(fields: [material_slug], references: [slug], onDelete: Cascade)
+
+  @@unique([material_slug, page_index])
+  @@index([material_slug])
+  @@map("material_slides")
+}
+
+model Quiz {
+  id          String            @id
+  title       String
+  description String?
+  created_at  DateTime          @default(now()) @db.Timestamptz(6)
+  time_limit  Int?              @map("time_limit")
+  className   String?
+  questions   QuizQuestion[]
+  schedules   QuizSchedule[]
+  attempts    UserQuizAttempt[]
+  weeks       Week[]            @relation("WeekQuiz")
+
+  @@index([created_at(sort: Desc)])
+  @@map("quizzes")
+}
+
+model QuizSchedule {
+  id         String   @id @default(cuid())
+  start_time DateTime @db.Timestamptz(6)
+  deadline   DateTime @db.Timestamptz(6)
+  quizId     String
+  className  String
+  quiz       Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@map("quiz_schedules")
+}
+
+model QuizQuestion {
+  id            Int          @id @default(autoincrement())
+  quiz_id       String
+  question_text String
+  answer_type   String?
+  created_at    DateTime     @default(now()) @db.Timestamptz(6)
+  answers       QuizAnswer[]
+  quiz          Quiz         @relation(fields: [quiz_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([quiz_id], map: "questions_quiz_idx")
+  @@map("questions")
+}
+
+model QuizAnswer {
+  id          Int          @id @default(autoincrement())
+  question_id Int
+  answer_text String
+  is_correct  Boolean
+  created_at  DateTime     @default(now()) @db.Timestamptz(6)
+  question    QuizQuestion @relation(fields: [question_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([question_id], map: "answers_question_idx")
+  @@map("answers")
+}
+
+model Video {
+  id          String              @id
+  title       String
+  description String?
+  url         String
+  durationSec Int?
+  created_at  DateTime            @default(now()) @db.Timestamptz(6)
+  className   String?
+  progress    UserVideoProgress[]
+  weeks       Week[]              @relation("WeekVideo")
+
+  @@map("videos")
+}
+
+model UserVideoProgress {
+  user_id      String
+  video_id     String
+  completed_at DateTime? @db.Timestamptz(6)
+  updated_at   DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+  user         users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "uvp_user_fk")
+  video        Video     @relation(fields: [video_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "uvp_video_fk")
+
+  @@id([user_id, video_id])
+  @@index([user_id], map: "uvp_user_idx")
+  @@index([video_id], map: "uvp_video_idx")
+  @@map("user_video_progress")
+}
+
+/// *
+/// * =========================
+/// * Week & Weekly Feedback
+/// * =========================
+model Week {
+  id                   Int                   @id @default(autoincrement())
+  order                Int?
+  slug                 String?               @unique
+  title                String
+  description          String?
+  material_slug        String?
+  quiz_id              String?
+  video_id             String?
+  created_at           DateTime              @default(now()) @db.Timestamptz(6)
+  codingTaskDefinition CodingTaskDefinition?
+  form_feedbacks       form_feedbacks[]
+  feedbackLinks        WeekFeedbackLink[]
+  feedbacks            WeekFeedback[]
+  material             Material?             @relation("WeekMaterial", fields: [material_slug], references: [slug], map: "weeks_material_fk")
+  quiz                 Quiz?                 @relation("WeekQuiz", fields: [quiz_id], references: [id], map: "weeks_quiz_fk")
+  video                Video?                @relation("WeekVideo", fields: [video_id], references: [id], map: "weeks_video_fk")
+
+  @@map("weeks")
+}
+
+model WeekFeedbackLink {
+  id          Int      @id @default(autoincrement())
+  week_id     Int
+  title       String
+  url         String
+  description String?
+  class_name  String?
+  is_active   Boolean  @default(true)
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime @updatedAt @db.Timestamptz(6)
+  week        Week     @relation(fields: [week_id], references: [id], onDelete: Cascade, map: "week_feedback_links_week_fk")
+
+  @@index([week_id], map: "week_feedback_links_week_idx")
+  @@map("week_feedback_links")
+}
+
+model WeekFeedback {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id             String
+  week_id             Int
+  form_link           String?
+  screenshot_url      String?
+  screenshot_data_url String?
+  note                String?
+  created_at          DateTime @default(now()) @db.Timestamptz(6)
+  className           String?
+  user                users    @relation(fields: [user_id], references: [id], onDelete: Cascade, map: "week_feedbacks_user_fk")
+  week                Week     @relation(fields: [week_id], references: [id], onDelete: Cascade, map: "week_feedbacks_week_fk")
+
+  @@index([user_id, week_id], map: "week_feedback_user_week_idx")
+  @@map("week_feedbacks")
+}
+
+/// *
+/// * =========================
+/// * Workspace
+/// * =========================
+model WorkspaceProject {
+  id                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  owner_id              String
+  title                 String
+  description           String?
+  visibility            WorkspaceVisibility    @default(PRIVATE)
+  created_at            DateTime               @default(now())
+  updated_at            DateTime               @default(now()) @updatedAt
+  is_archived           Boolean                @default(false)
+  aiAssists             AiAssist[]             @relation("ProjectAiAssists")
+  aiAutomatedFeedbacks  AiAutomatedFeedback[]
+  aiChatSessions        AiChatSession[]
+  aiQuestionAnswers     AiQuestionAnswer[]     @relation("ProjectQuestionAnswers")
+  codingTaskSubmissions CodingTaskSubmission[]
+  workspaces            Workspace[]
+  owner                 users                  @relation(fields: [owner_id], references: [id], onDelete: Cascade)
+
+  @@index([owner_id], map: "workspace_project_owner_idx")
+  @@map("workspace_projects")
+}
+
+model Workspace {
+  id           String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  owner_id     String
+  title        String
+  code_content String?
+  type         WorkspaceType
+  visibility   WorkspaceVisibility @default(PRIVATE)
+  created_at   DateTime            @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime            @default(now()) @updatedAt @db.Timestamptz(6)
+  project_id   String              @db.Uuid
+  active_file  String?
+  order        String?
+  last_output  String?
+  owner        users               @relation(fields: [owner_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  project      WorkspaceProject    @relation(fields: [project_id], references: [id], onDelete: Cascade)
+
+  @@index([owner_id], map: "workspace_owner_idx")
+  @@index([visibility])
+  @@index([project_id], map: "workspace_project_idx")
+  @@map("workspace")
+}
+
+/// *
+/// * =========================
+/// * xAPI Core
+/// * =========================
+model Verb {
+  id         String          @id
+  display    Json?
+  statements XapiStatement[]
+
+  @@map("verbs")
+}
+
+model Activity {
+  id         String          @id
+  type       String?
+  display    Json?
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
+  statements XapiStatement[]
+
+  @@map("activities")
+}
+
+model Session {
+  id         String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String
+  login_at   DateTime        @db.Timestamptz(6)
+  logout_at  DateTime?       @db.Timestamptz(6)
+  user_agent String?
+  ip         String?
+  device     Json?
+  user       users           @relation("UserSessions", fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  statements XapiStatement[]
+
+  @@index([user_id], map: "session_user_idx")
+  @@map("sessions")
+}
+
+model XapiStatement {
+  id             String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id        String?
+  session_id     String?              @db.Uuid
+  verb_id        String
+  object_id      String
+  object_type    String?
+  timestamp      DateTime             @db.Timestamptz(6)
+  localTimestamp String?              @map("local_timestamp")
+  result         Json?
+  context        Json?
+  raw            Json
+  inserted_at    DateTime?            @default(now()) @db.Timestamptz(6)
+  description    ActivityDescription?
+  object         Activity             @relation(fields: [object_id], references: [id], onUpdate: NoAction)
+  session        Session?             @relation(fields: [session_id], references: [id], onUpdate: NoAction)
+  user           users?               @relation("UserXapiStatements", fields: [user_id], references: [id], onUpdate: NoAction)
+  verb           Verb                 @relation(fields: [verb_id], references: [id], onUpdate: NoAction)
+
+  @@index([user_id, timestamp], map: "xapi_user_time_idx")
+  @@index([timestamp], map: "xapi_time_idx")
+  @@index([verb_id, timestamp], map: "xapi_verb_time_idx")
+  @@index([session_id], map: "xapi_session_idx")
+  @@map("xapi_statements")
+}
+
+model ActivityDescription {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  statement_id String        @unique @db.Uuid
+  description  String
+  generated_at DateTime      @default(now()) @db.Timestamptz(6)
+  statement    XapiStatement @relation(fields: [statement_id], references: [id], onDelete: Cascade)
+
+  @@map("activity_descriptions")
+}
+
+model form_feedbacks {
+  id        String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  form_link String @unique
+  week_id   Int
+  weeks     Week   @relation(fields: [week_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([form_link], map: "idx_form_feedbacks_form_link")
+}
+
+/// Model ini merepresentasikan "wadah" atau "folder" tugas koding untuk satu minggu.
+/// Misalnya: "Tugas Koding Minggu 1".
+model CodingTaskDefinition {
+  id          String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  week_id     Int                  @unique
+  title       String
+  description String?
+  week        Week                 @relation(fields: [week_id], references: [id], onDelete: Cascade)
+  questions   CodingTaskQuestion[]
+
+  @@map("coding_task_definitions")
+}
+
+/// Model ini menyimpan setiap butir soal dalam sebuah tugas koding.
+/// Misalnya: "Soal 1: Membuat Hello World", "Soal 2: Membuat Kalkulator".
+model CodingTaskQuestion {
+  id                 String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  task_definition_id String                 @db.Uuid
+  title              String
+  instructions       String
+  question_order     Int
+  className          ClassType?
+  difficulty         DifficultyLevel?       @default(EASY)
+  test_cases         Json?
+  expected_output    String?
+  reference_code     String?
+  taskDefinition     CodingTaskDefinition   @relation(fields: [task_definition_id], references: [id], onDelete: Cascade)
+  submissions        CodingTaskSubmission[]
+
+  @@map("coding_task_questions")
+}
+
+/// Model ini adalah "lembar jawaban". Setiap baris merepresentasikan
+/// satu jawaban (project) dari satu user untuk satu butir soal spesifik.
+model CodingTaskSubmission {
+  id                String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id           String
+  question_id       String             @db.Uuid
+  project_id        String             @db.Uuid
+  status            CodingTaskStatus   @default(DRAFT)
+  grade             Int?
+  feedback          String?
+  submitted_at      DateTime?
+  graded_at         DateTime?
+  created_at        DateTime           @default(now())
+  updated_at        DateTime           @updatedAt
+  score_correctness Float?             @default(0)
+  score_logic       Float?             @default(0)
+  score_structure   Float?             @default(0)
+  attempts          Int                @default(0)
+  is_final          Boolean            @default(false)
+  project           WorkspaceProject   @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  question          CodingTaskQuestion @relation(fields: [question_id], references: [id], onDelete: Cascade)
+  user              users              @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, question_id])
+  @@map("coding_task_submissions")
+}
+
+/// Model ini merepresentasikan "folder" atau wadah untuk satu sesi percakapan.
+/// Setiap kali pengguna memulai chat baru, satu record di sini akan dibuat.
+model AiChatSession {
+  id         String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String
+  project_id String           @db.Uuid
+  title      String
+  is_starred Boolean          @default(false)
+  created_at DateTime         @default(now())
+  updated_at DateTime         @updatedAt
+  messages   AiChatMessage[]
+  project    WorkspaceProject @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  user       users            @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@index([project_id])
+  @@map("ai_chat_sessions")
+}
+
+/// Model ini menyimpan setiap pesan individual (dari user atau AI)
+/// yang merupakan bagian dari sebuah AiChatSession.
+model AiChatMessage {
+  id         String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  session_id String        @db.Uuid
+  role       AiChatRole
+  content    String
+  created_at DateTime      @default(now())
+  session    AiChatSession @relation(fields: [session_id], references: [id], onDelete: Cascade)
+
+  @@index([session_id])
+  @@map("ai_chat_messages")
+}
+
+/// Model ini mencatat setiap feedback otomatis yang dihasilkan oleh AI
+/// sebagai respons terhadap error kompilasi/runtime.
+model AiAutomatedFeedback {
+  id               String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id          String
+  project_id       String           @db.Uuid
+  error_snapshot   String
+  code_snapshot    Json
+  feedback_content String
+  rating           Int?
+  comment          String?
+  created_at       DateTime         @default(now())
+  project          WorkspaceProject @relation(fields: [project_id], references: [id], onDelete: Cascade)
+  user             users            @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@index([project_id])
+  @@map("ai_automated_feedbacks")
+}
+
+/// Model untuk menyimpan AI Assist (bantuan manual dari user)
+model AiAssist {
+  id               String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id          String
+  project_id       String?           @db.Uuid
+  code_snapshot    String?
+  instruction      String
+  response_content String
+  rating           Int?
+  comment          String?
+  created_at       DateTime          @default(now())
+  project          WorkspaceProject? @relation("ProjectAiAssists", fields: [project_id], references: [id], onDelete: Cascade)
+  user             users             @relation("UserAiAssists", fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@index([project_id])
+  @@map("ai_assists")
+}
+
+/// Model untuk menyimpan AI Questions (pertanyaan terstruktur dari user)
+model AiQuestionAnswer {
+  id             String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id        String
+  project_id     String?           @db.Uuid
+  question       String
+  answer_content String
+  rating         Int?
+  comment        String?
+  created_at     DateTime          @default(now())
+  project        WorkspaceProject? @relation("ProjectQuestionAnswers", fields: [project_id], references: [id], onDelete: Cascade)
+  user           users             @relation("UserQuestionAnswers", fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@index([project_id])
+  @@map("ai_question_answers")
+}
+
+model UserMetrics {
+  user_id                     String   @id
+  total_error_types           Int      @default(0) @map("total_error_types")
+  error_submission_ratio      Float    @default(0) @map("error_submission_ratio")
+  cluster                     Int?
+  performance                 String?
+  updated_at                  DateTime @updatedAt
+  error_cannot_find_symbol    Int      @default(0) @map("error_cannot_find_symbol")
+  error_constructor           Int      @default(0) @map("error_constructor")
+  error_identifier_expected   Int      @default(0) @map("error_identifier_expected")
+  error_illegal_start_of_type Int      @default(0) @map("error_illegal_start_of_type")
+  error_runtime_exception     Int      @default(0) @map("error_runtime_exception")
+  error_semicolon_expected    Int      @default(0) @map("error_semicolon_expected")
+  weighted_error_score        Float    @default(0) @map("weighted_error_score")
+  feedback_easy               Int      @default(0) @map("feedback_easy")
+  feedback_hard               Int      @default(0) @map("feedback_hard")
+  feedback_medium             Int      @default(0) @map("feedback_medium")
+  jumlah_feedback_dibutuhkan  Int      @default(0) @map("jumlah_feedback_dibutuhkan")
+  total_5_jenis_error         Int      @default(0) @map("total_5_jenis_error")
+  total_error_submissions     Int      @default(0) @map("total_error_submissions")
+  user                        users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("user_metrics")
+}
+
+model UserMetricsHistory {
+  user_id                     String
+  error_semicolon_expected    Int      @default(0) @map("error_semicolon_expected")
+  error_identifier_expected   Int      @default(0) @map("error_identifier_expected")
+  error_cannot_find_symbol    Int      @default(0) @map("error_cannot_find_symbol")
+  error_constructor           Int      @default(0) @map("error_constructor")
+  error_runtime_exception     Int      @default(0) @map("error_runtime_exception")
+  error_illegal_start_of_type Int      @default(0) @map("error_illegal_start_of_type")
+  weighted_error_score        Float    @default(0) @map("weighted_error_score")
+  total_error_types           Int      @default(0) @map("total_error_types")
+  error_submission_ratio      Float    @default(0) @map("error_submission_ratio")
+  cluster                     Int?
+  performance                 String?
+  recorded_at                 DateTime @default(now()) @map("recorded_at")
+  id                          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  feedback_easy               Int      @default(0) @map("feedback_easy")
+  feedback_hard               Int      @default(0) @map("feedback_hard")
+  feedback_medium             Int      @default(0) @map("feedback_medium")
+  jumlah_feedback_dibutuhkan  Int      @default(0) @map("jumlah_feedback_dibutuhkan")
+  total_5_jenis_error         Int      @default(0) @map("total_5_jenis_error")
+  total_error_submissions     Int      @default(0) @map("total_error_submissions")
+  user                        users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("user_metrics_history")
+}
+
+model ModelMetadata {
+  id                Int       @id @default(1)
+  optimal_k         Int?
+  silhouette_scores Float[]
+  last_retrained_at DateTime?
+
+  @@map("model_metadata")
+}
+
+model EqMetrics {
+  user_id                     String   @id
+  average_eq_score            Float    @default(0) @map("average_eq_score")
+  total_sessions_analyzed     Int      @default(0) @map("total_sessions_analyzed")
+  cluster                     Int?
+  performance                 String?
+  last_calculated_at          DateTime @updatedAt @map("last_calculated_at")
+  error_cannot_find_symbol    Int      @default(0) @map("error_cannot_find_symbol")
+  error_constructor           Int      @default(0) @map("error_constructor")
+  error_identifier_expected   Int      @default(0) @map("error_identifier_expected")
+  error_illegal_start_of_type Int      @default(0) @map("error_illegal_start_of_type")
+  error_runtime_exception     Int      @default(0) @map("error_runtime_exception")
+  error_semicolon_expected    Int      @default(0) @map("error_semicolon_expected")
+  user                        users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("eq_metrics")
+}
+
+model EqMetricsHistory {
+  id                          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                     String
+  session_eq_score            Float     @default(0) @map("session_eq_score")
+  session_start_time          DateTime? @map("session_start_time")
+  session_end_time            DateTime? @map("session_end_time")
+  session_compilations        Int?      @map("session_compilations")
+  cluster                     Int?
+  performance                 String?
+  recorded_at                 DateTime  @default(now()) @map("recorded_at")
+  error_cannot_find_symbol    Int       @default(0) @map("error_cannot_find_symbol")
+  error_constructor           Int       @default(0) @map("error_constructor")
+  error_identifier_expected   Int       @default(0) @map("error_identifier_expected")
+  error_illegal_start_of_type Int       @default(0) @map("error_illegal_start_of_type")
+  error_runtime_exception     Int       @default(0) @map("error_runtime_exception")
+  error_semicolon_expected    Int       @default(0) @map("error_semicolon_expected")
+  user                        users     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, recorded_at])
+  @@map("eq_metrics_history")
+}
+
+model InvitationCode {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code       String    @unique
+  is_active  Boolean?  @default(true)
+  max_uses   Int?
+  used_count Int?      @default(0)
+  created_at DateTime? @default(now()) @db.Timestamptz(6)
+  expires_at DateTime? @db.Timestamptz(6)
+
+  @@map("invitation_codes")
+}
+
+model gamification_coding_records {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id         String
+  week_id         Int
+  total_score     Int      @default(0)
+  consistency     Int      @default(0)
+  speed_bonus     Int      @default(0)
+  retry_effort    Int      @default(0)
+  total_xp_earned Int      @default(0)
+  created_at      DateTime @default(now())
+  users           users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, week_id])
+}
+
+model gamification_quiz_records {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id         String
+  quiz_id         String
+  quiz_score      Int      @default(0)
+  speed_bonus     Int      @default(0)
+  participation   Int      @default(0)
+  total_xp_earned Int      @default(0)
+  created_at      DateTime @default(now())
+  users           users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, quiz_id])
+}
+
+model user_gamification {
+  user_id           String   @id
+  xp                Int      @default(0)
+  level             Int      @default(1)
+  kognitif_score    Float    @default(0)
+  keaktifan_score   Float    @default(0)
+  coding_score_sum  Float    @default(0)
+  quiz_score_sum    Float    @default(0)
+  consistency_sum   Float    @default(0)
+  speed_coding_sum  Float    @default(0)
+  retry_sum         Float    @default(0)
+  speed_quiz_sum    Float    @default(0)
+  participation_sum Float    @default(0)
+  last_updated_at   DateTime
+  users             users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model institutions {
+  id         Int      @id @default(autoincrement())
+  name       String
+  created_at DateTime @default(now())
+  groups     groups[]
+
+  @@map("institutions")
+}
+
+model groups {
+  id             Int          @id @default(autoincrement())
+  institution_id Int
+  name           String
+  invite_code    String       @unique
+  created_at     DateTime     @default(now())
+  institution    institutions @relation(fields: [institution_id], references: [id], onDelete: Cascade)
+  users          users[]
+
+  @@map("groups")
+}
+
+enum PerformanceLevel {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum Role {
+  MAHASISWA
+  DOSEN
+  ADMIN
+}
+
+enum AttemptStatus {
+  DRAFT
+  SUBMITTED
+  TIMEOUT
+  CANCELED
+}
+
+enum WorkspaceType {
+  TUGAS  @map("tugas")
+  MATERI @map("materi")
+
+  @@map("workspace_type")
+}
+
+enum WorkspaceVisibility {
+  PRIVATE @map("private")
+  PUBLIC  @map("public")
+
+  @@map("workspace_visibility")
+}
+
+enum MaterialSlideKind {
+  PDF_PAGE
+  CODE_EMBED
+  HTML_EMBED
+  MEDIA
+}
+
+enum CodingTaskStatus {
+  DRAFT
+  SUBMITTED
+  GRADED
+}
+
+enum ClassType {
+  IT
+  DS
+}
+
+enum DifficultyLevel {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum AiChatRole {
+  USER
+  ASSISTANT
+}

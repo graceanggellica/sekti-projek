@@ -1,0 +1,43 @@
+  90:             </Paper>
+  91: 
+  92:             {/* Dummy Reveal.js deck content */}
+  93:             <RevealDeck options={deckOptions} style={{ height: '70vh' }}>
+  94:               <section>
+  95:                 <h2>{course.title}</h2>
+  96:                 <p>Pengenalan materi secara singkat.</p>
+  97:                 <p>
+  98:                   <small>Gunakan panah kanan/kiri untuk navigasi.</small>
+  99:                 </p>
+ 100:               </section>
+ 101:               <section>
+ 102:                 <h3>Tujuan Pembelajaran</h3>
+ 103:                 <ul>
+ 104:                   <li>Memahami konsep dasar OOP</li>
+ 105:                   <li>Mengenal class, object, method</li>
+ 106:                   <li>Mengetahui manfaat OOP dalam proyek</li>
+ 107:                 </ul>
+ 108:               </section>
+ 109:               <section>
+ 110:                 <h3>Contoh Kode</h3>
+ 111:                 <pre>
+ 112:                   <code className="language-java">{`class Hello {
+ 113:   public static void main(String[] args) {
+ 114:     System.out.println("Hello, OOP!");
+ 115:   }
+ 116: }`}</code>
+ 117:                 </pre>
+ 118:               </section>
+ 119:               <section>
+ 120:                 <h3>Latihan Singkat</h3>
+ 121:                 <p>
+ 122:                   Buat class sederhana bernama <code>Student</code> dengan attribute <code>name</code> dan <code>id</code>.
+ 123:                 </p>
+ 124:               </section>
+ 125:             </RevealDeck>
+ 126: 
+ 127:             <Group mt="xl">
+ 128:               <Button variant="outline" onClick={() => router.push("/auth/dashboard/course")}>
+ 129:                 Kembali ke Daftar Materi
+ 130:               </Button>
+ 131:             </Group>
+ 132:           </>

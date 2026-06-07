@@ -1,0 +1,52 @@
+{
+  "weeks": [
+    {
+      "slug": "week-1",
+      "className": "IT",
+      "title": "Weekly Feedback Week 1",
+      "form_link": "https://forms.gle/WKgMDfffiRaRZXxh6"
+    },
+    {
+      "slug": "week-1",
+      "className": "DS",
+      "title": "Weekly Feedback Week 1",
+      "form_link": "https://forms.gle/JhKGp6JP51fhnvgX7"
+    },
+    {
+      "slug": "week-2",
+      "className": "IT",
+      "title": "Weekly Feedback Week 2",
+      "form_link": "https://forms.gle/9r9Ce6w9aRoB4fPAA"
+    },
+    {
+      "slug": "week-2",
+      "className": "DS",
+      "title": "Weekly Feedback Week 2",
+      "form_link": "https://forms.gle/9CFWGoNay7Ccw8FE7"
+    },
+    {
+      "slug": "week-3",
+      "className": "IT",
+      "title": "Weekly Feedback Week 3",
+      "form_link": "https://forms.gle/HhUHW6RurA8qCbYk9"
+    },
+    {
+      "slug": "week-3",
+      "className": "DS",
+      "title": "Weekly Feedback Week 3",
+      "form_link": "https://forms.gle/i9eMT2YYU8Wr1ukf8"
+    },
+    {
+      "slug": "week-2",
+      "className": "IT",
+      "title": "Weekly Feedback Week 2",
+      "form_link": "https://forms.gle/tLR1ZE7hSuD9LtzK8"
+    },
+    {
+      "slug": "week-2",
+      "className": "DS",
+      "title": "Weekly Feedback Week 2",
+      "form_link": "https://forms.gle/zAnfcoGf8uGAxxas8"
+    }
+  ]
+}

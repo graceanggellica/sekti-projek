@@ -1,0 +1,86 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100;200;300;400;500;600;700;800;900&display=swap');
+@import "tailwindcss";
+/* src/app/globals.css */
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-outfit);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body,
+*,
+*::before,
+*::after {
+  font-family: 'Outfit', var(--font-outfit), sans-serif;
+}
+
+body {
+  background: #ffffff;
+  color: var(--foreground);
+}
+
+/* Smooth transitions for interactive elements */
+button,
+input,
+select,
+a {
+  transition: all 0.2s ease;
+}
+
+/* Focus states */
+input:focus,
+select:focus,
+button:focus {
+  outline: none;
+  border-color: var(--mantine-primary-color-filled);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+}
+
+/* Better form spacing */
+.form-group {
+  margin-bottom: 1rem;
+}
+
+/* Mantine-specific enhancements */
+.mantine-TextInput-input:focus {
+  border-color: var(--mantine-primary-color-filled);
+}
+
+.mantine-Alert-title {
+  font-weight: 600;
+}
+
+/* Responsive base font */
+html {
+  font-size: 16px;
+}
+
+@media (max-width: 768px) {
+  html {
+    font-size: 14px;
+  }
+}
+
+/* Prevent stacked slides flash before Reveal initializes */
+.reveal .slides > section {
+  visibility: hidden;
+}
+.reveal .slides > section.present,
+.reveal .slides > section.past,
+.reveal .slides > section.future {
+  visibility: visible;
+}

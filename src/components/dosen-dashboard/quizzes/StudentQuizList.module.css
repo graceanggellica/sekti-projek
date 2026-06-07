@@ -1,0 +1,5 @@
+/* src/components/dosen-dashboard/quizzes/StudentQuizList.module.css */
+
+.header {
+  background-color: var(--mantine-color-gray-0);
+}
