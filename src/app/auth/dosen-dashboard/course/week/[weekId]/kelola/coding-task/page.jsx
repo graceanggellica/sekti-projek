@@ -79,6 +79,7 @@ function QuestionEditModal({ opened, close, question, onSave, onRemove }) {
           <Textarea label={<Text fw={600} size="sm">Instruksi / Deskripsi Soal</Text>} required value={instructions} onChange={(e) => setInstructions(e.currentTarget.value)} autosize minRows={4} placeholder="Jelaskan detail tugas yang harus diselesaikan mahasiswa..." />
         </Paper>
         
+        {false && (
         <Paper withBorder p="md" radius="md" shadow="sm">
           <Group gap="xs" mb="md">
             <ThemeIcon color="teal" variant="light" size="lg" radius="md">
@@ -125,6 +126,7 @@ function QuestionEditModal({ opened, close, question, onSave, onRemove }) {
             </Box>
           </Stack>
         </Paper>
+        )}
 
         <Group justify="flex-end" mt="md" wrap="wrap">
           {!isNew && (

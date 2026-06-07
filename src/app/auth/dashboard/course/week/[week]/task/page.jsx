@@ -835,7 +835,7 @@ export default function CodingTaskSubmissionPage() {
                                   </Box>
                                 </Box>
                               )}
-                              {previewExecutionResult[ws.id].aiFeedback && (
+                              {false && previewExecutionResult[ws.id].aiFeedback && (
                                 <Box mt="xs" p="sm" bg="blue.0" style={{ borderRadius: '4px', border: '1px solid #a5d8ff' }}>
                                   <Text size="xs" fw={700} c="blue.9" mb={4}>Feedback AI:</Text>
                                   <Text size="xs" c="blue.9" style={{ whiteSpace: "pre-line" }}>{previewExecutionResult[ws.id].aiFeedback}</Text>

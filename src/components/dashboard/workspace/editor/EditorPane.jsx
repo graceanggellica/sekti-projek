@@ -525,7 +525,7 @@ export function EditorPane() {
         </Box>
 
         <Box className="editor-container" style={{ flex: "0 0 auto", minHeight: "100px", height: `${editorHeight}px`, position: "relative" }}>
-          {proposedCode ? (
+          {false && proposedCode ? (
             <Box style={{ flex: 1, display: "flex", flexDirection: "column", height: "100%", position: "relative" }}>
               {/* Action Bar for AI Fix */}
               <Box
@@ -846,6 +846,7 @@ export function EditorPane() {
                       {output}
                     </Code>
                   </ScrollArea>
+                  {false && (
                   <Box mt="md" style={{ zIndex: 1, position: "relative" }}>
                     <Button
                       size="sm"
@@ -872,6 +873,7 @@ export function EditorPane() {
                       </Group>
                     )}
                   </Box>
+                  )}
                 </Box>
               ) : (
                 <Box
