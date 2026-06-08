@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Accordion, Button, Box, Text, Modal, Loader, Alert, Card, ScrollArea, Group, Paper, Title, TextInput, SegmentedControl, Stack, Badge, LoadingOverlay, Code, Tabs, ActionIcon, Grid } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { IconFolder, IconCircleCheck, IconAlertCircle, IconPlus, IconSearch, IconAlertTriangle, IconEye, IconCode, IconTerminal, IconCalendar, IconCheck, IconX, IconPlayerPlay } from "@tabler/icons-react";
-import { useParams } from "next/navigation";
+import { IconFolder, IconCircleCheck, IconAlertCircle, IconPlus, IconSearch, IconAlertTriangle, IconEye, IconCode, IconTerminal, IconCalendar, IconCheck, IconX, IconPlayerPlay, IconArrowLeft } from "@tabler/icons-react";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useXapiTracking } from "@/hooks/useXapiTracking";
 
@@ -45,6 +45,7 @@ const ProjectItem = ({ project, isSelected, onSelect, disabled }) => (
 
 export default function CodingTaskSubmissionPage() {
   const { week } = useParams();
+  const router = useRouter();
   const weekKey = Array.isArray(week) ? week[0] : week;
 
   // --- PELACAKAN xAPI: Impor semua fungsi yang dibutuhkan ---
@@ -564,7 +565,7 @@ export default function CodingTaskSubmissionPage() {
                         </Text>
                       )}
                       {state?.submission && (
-                        <Badge variant="light" color={state.submission.attempts >= 3 ? "red" : "blue"} size="md">
+                        <Badge variant="light" color={state.submission.attempts >= 3 ? "red" : "blue"} size="md" style={{ display: 'none' }}>
                           Percobaan: {state.submission.attempts || (state.submission.submittedAt ? 1 : 0)} / 3
                         </Badge>
                       )}
@@ -672,6 +673,12 @@ export default function CodingTaskSubmissionPage() {
           )}
         </Accordion>
       </Paper>
+
+      <Group mt="xl" mb="xl">
+        <Button variant="default" leftSection={<IconArrowLeft size={16} />} onClick={() => router.back()}>
+          Kembali
+        </Button>
+      </Group>
 
       <Modal opened={modalOpened} onClose={modalHandlers.close} title="Pilih Project" size="lg" centered>
         <Group mb="md">

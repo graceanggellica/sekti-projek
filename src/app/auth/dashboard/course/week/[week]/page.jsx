@@ -499,10 +499,10 @@ export default function WeekPage() {
                 <Box py={20} style={{ borderRadius: 24, background: "linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%)", border: "2px dashed #4ade80" }}>
                   <Text size="sm" fw={800} c="teal.8" tt="uppercase" letterSpacing={1}>Skor Akhir Anda</Text>
                   <Text style={{ fontSize: 80, fontWeight: 900, color: "#059669", lineHeight: 1.1 }}>{typeof quiz.score === "number" ? quiz.score : 0}</Text>
-                  <Text size="10px" c="teal.8" fw={600} mt={4}>Percobaan {quiz.attemptCount} / 3</Text>
+                  <Text size="10px" c="teal.8" fw={600} mt={4} style={{ display: 'none' }}>Percobaan {quiz.attemptCount} / 3</Text>
                 </Box>
                 {quizHistory.length > 0 && (
-                  <Box w="100%" mt="md">
+                  <Box w="100%" mt="md" style={{ display: 'none' }}>
                     <Group justify="space-between" align="center" mb={4}>
                       <Text size="xs" fw={700} c="dimmed">Riwayat Percobaan</Text>
                       <Badge variant="light" color="teal" size="xs">{quizHistory.length} Percobaan</Badge>
@@ -531,7 +531,7 @@ export default function WeekPage() {
                   <Group grow gap="md">
                     <Button radius="xl" size="md" variant="light" color="blue" onClick={() => { openReview({ ...quizMeta, userAnswers: quiz.userAnswers }); setShowScore(false); }}>Pembahasan</Button>
                     {(quiz.score < 70 && quiz.attemptCount < 3) && (
-                      <Button radius="xl" size="md" color="orange" component={Link} href={`/auth/dashboard/quiz/${quizMeta.id}`} leftSection={<IconAlertCircle size={18} />}>Ulangi ({3 - quiz.attemptCount} Sisa)</Button>
+                      <Button radius="xl" size="md" color="orange" component={Link} href={`/auth/dashboard/quiz/${quizMeta.id}`} leftSection={<IconAlertCircle size={18} />}>Ulangi Kuis</Button>
                     )}
                   </Group>
                   <Button fullWidth radius="xl" size="md" variant="gradient" gradient={{ from: "teal", to: "green" }} onClick={() => setShowScore(false)}>Selesai</Button>

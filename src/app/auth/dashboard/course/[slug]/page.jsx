@@ -12,240 +12,209 @@ import ManualSlides from "@/components/ManualSlides";
 import { upsertMaterialProgress, completeMaterial } from "@/lib/progressDb";
 import { useXapiTracking } from "@/hooks/useXapiTracking";
 
-// ── Contoh kode per materi (static map) ─────────────────────────────────────
+// ── Contoh kode dikurasi dari PDF materi (fallback jika tidak ada CODE_EMBED slide) ────────────
 const COURSE_EXAMPLES = {
-  "introduction-oop": {
-    title: "Contoh: Konsep Dasar OOP",
-    description: "OOP merepresentasikan entitas dunia nyata sebagai objek dengan atribut dan method.",
-    code: `public class Mahasiswa {
-    String nama;
-    int    nim;
-    double ipk;
-
-    public void belajar() {
-        System.out.println(nama + " sedang belajar OOP");
-    }
-
-    public void tampilkanInfo() {
-        System.out.println("Nama : " + nama);
-        System.out.println("NIM  : " + nim);
-        System.out.println("IPK  : " + ipk);
-    }
-
-    public static void main(String[] args) {
-        Mahasiswa mhs = new Mahasiswa();
-        mhs.nama = "Andi";
-        mhs.nim  = 12345678;
-        mhs.ipk  = 3.85;
-        mhs.tampilkanInfo();
-        mhs.belajar();
-    }
-}`
-  },
   "class-object": {
     title: "Contoh: Class dan Object",
     description: "Class adalah blueprint, Object adalah instance dari class tersebut.",
-    code: `public class Mobil {
-    private String merek;
-    private String warna;
-    private int    kecepatan;
+    language: "java",
+    code: `public class Baby {
+    String name;
+    boolean isMale;
+    double weight;
+    double decibels;
+    int numPoops = 0;
 
-    public Mobil(String merek, String warna) {
-        this.merek      = merek;
-        this.warna      = warna;
-        this.kecepatan  = 0;
-    }
-
-    public void tambahKecepatan(int nilai) {
-        kecepatan += nilai;
-        System.out.println(merek + " → " + kecepatan + " km/jam");
-    }
-
-    public void rem() {
-        kecepatan = 0;
-        System.out.println(merek + " berhenti.");
+    void poop() {
+        numPoops += 1;
+        System.out.println("Dear mother, I have pooped. Ready the diaper.");
     }
 
     public static void main(String[] args) {
-        Mobil m1 = new Mobil("Toyota", "Merah");
-        Mobil m2 = new Mobil("Honda",  "Hitam");
-        m1.tambahKecepatan(60);
-        m1.rem();
-        m2.tambahKecepatan(80);
+        Baby myBaby = new Baby();
+        myBaby.name = "Sarah";
+        myBaby.isMale = false;
+        myBaby.weight = 3.2;
+        myBaby.decibels = 85.5;
+
+        System.out.println("Nama Bayi: " + myBaby.name);
+        System.out.println("Jumlah Poop Sebelum: " + myBaby.numPoops);
+        myBaby.poop();
+        System.out.println("Jumlah Poop Sekarang: " + myBaby.numPoops);
     }
 }`
   },
   "encapsulation": {
     title: "Contoh: Encapsulation",
     description: "Data disembunyikan dengan private, diakses hanya lewat getter/setter yang tervalidasi.",
-    code: `public class RekeningBank {
-    private String nomorRekening;
-    private String namaPemilik;
-    private double saldo;
-
-    public RekeningBank(String nomor, String nama, double saldoAwal) {
-        this.nomorRekening = nomor;
-        this.namaPemilik   = nama;
-        this.saldo         = saldoAwal;
-    }
-
-    public double getSaldo() { return saldo; }
-
-    public boolean setor(double jumlah) {
-        if (jumlah <= 0) { System.out.println("Jumlah tidak valid!"); return false; }
-        saldo += jumlah;
-        System.out.printf("Setor Rp %.0f → Saldo: Rp %.0f%n", jumlah, saldo);
-        return true;
-    }
-
-    public boolean tarik(double jumlah) {
-        if (jumlah <= 0 || jumlah > saldo) {
-            System.out.println("Penarikan gagal! Saldo tidak mencukupi.");
-            return false;
+    language: "java",
+    code: `class Pizza { 
+    private int topping;  /*member field */
+    private String sauce; 
+    
+    public int getTopping(String user){ //getter
+        if (user.equals("Andi")){
+            return topping;
         }
-        saldo -= jumlah;
-        System.out.printf("Tarik Rp %.0f → Saldo: Rp %.0f%n", jumlah, saldo);
-        return true;
-    }
+        else return 999; 
+    } 
+    
+    public void setTopping(int howMany) { //setter
+        if(howMany < 3 ){
+            this.topping = howMany;
+        } 
+    } 
+    
+    public String getSauce() { //getter
+        return sauce; 
+    } 
+    
+    public void setSauce(String someSauce) { //setter 
+        this.sauce = someSauce; 
+    } 
+}
 
+public class Main {
     public static void main(String[] args) {
-        RekeningBank rek = new RekeningBank("BRI-001", "Maria", 500000);
-        rek.setor(200000);
-        rek.tarik(100000);
-        rek.tarik(900000); // Gagal
-        System.out.println("Saldo akhir: Rp " + rek.getSaldo());
-    }
+        Pizza p = new Pizza();
+        p.setTopping(2);
+        System.out.println("The topping on p is=" + p.getTopping("Alex"));
+        
+        Pizza q = new Pizza();
+        q.setTopping(2);
+        System.out.println("The topping on q is=" + q.getTopping("Andi"));     
+    } 
 }`
   },
   "class-diagram": {
     title: "Contoh: Implementasi Class Diagram",
     description: "Mengimplementasikan relasi antar class dari diagram UML ke dalam kode Java.",
-    code: `// Sistem Perpustakaan — implementasi class diagram
-public class Buku {
-    private String isbn;
-    private String judul;
-    private boolean tersedia = true;
+    language: "java",
+    code: `// --- 1. Class Student ---
+class Student {
+    private String name;
+    private String assignment;
 
-    public Buku(String isbn, String judul) {
-        this.isbn  = isbn;
-        this.judul = judul;
-    }
-    public boolean isTersedia()        { return tersedia; }
-    public void    setTersedia(boolean b) { tersedia = b; }
-    public String  getJudul()          { return judul; }
-}
-
-public class Anggota {
-    private String id, nama;
-    public Anggota(String id, String nama) { this.id = id; this.nama = nama; }
-    public String getNama() { return nama; }
-}
-
-public class Peminjaman {
-    private Buku buku; private Anggota anggota; private String tanggal;
-
-    public Peminjaman(Buku buku, Anggota anggota, String tanggal) {
-        if (!buku.isTersedia()) throw new IllegalStateException("Buku tidak tersedia!");
-        this.buku = buku; this.anggota = anggota; this.tanggal = tanggal;
-        buku.setTersedia(false);
+    public Student(String name) {
+        this.name = name;
     }
 
-    public void kembalikan() {
-        buku.setTersedia(true);
-        System.out.println(anggota.getNama() + " mengembalikan " + buku.getJudul());
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setAssignment(String assignment) {
+        this.assignment = assignment;
+    }
+
+    public String getAssignment() {
+        return assignment;
+    }
+}
+
+// --- 2. Class Instructor ---
+class Instructor {
+    private String name;
+
+    public Instructor(String name) {
+        this.name = name;
+    }
+
+    public void giveAssignment(Student s, String assignment) {
+        s.setAssignment(assignment);
+    }
+}
+
+// --- 3. Class Driver (Main) ---
+public class Main {
+    public static void main(String[] args) {
+        Student s1 = new Student("andi");
+        Instructor i1 = new Instructor("budi");
+        i1.giveAssignment(s1, "code java OOP");
+        System.out.println(s1.getAssignment());
     }
 }`
   },
   "inheritance": {
     title: "Contoh: Inheritance",
-    description: "Class anak mewarisi atribut & method class induk, lalu dapat meng-override perilakunya.",
-    code: `public class Hewan {
-    protected String nama;
-    protected int    usia;
-
-    public Hewan(String nama, int usia) {
-        this.nama = nama;
-        this.usia = usia;
-    }
-
-    public void makan() {
-        System.out.println(nama + " sedang makan.");
-    }
-
-    public void bersuara() {
-        System.out.println(nama + " mengeluarkan suara.");
+    description: "Class anak (Child) mewarisi atribut & method dari class induk (Parent).",
+    language: "java",
+    code: `// --- 1. Parent Class ---
+class Parent {
+    public void display() {
+        System.out.println("Ini adalah method dari class Parent");
     }
 }
 
-public class Anjing extends Hewan {
-    private String ras;
-
-    public Anjing(String nama, int usia, String ras) {
-        super(nama, usia); // panggil constructor parent
-        this.ras = ras;
+// --- 2. Child Class ---
+class Child extends Parent {
+    @Override
+    public void display() {
+        System.out.println("Ini adalah method dari class Child (hasil override)");
     }
 
-    @Override
-    public void bersuara() { System.out.println(nama + ": Guk guk!"); }
-
-    public void bermain() { System.out.println(nama + " bermain bola."); }
+    public void sayHello() {
+        System.out.println("Halo dari Child!");
+    }
 }
 
-public class Kucing extends Hewan {
-    public Kucing(String nama, int usia) { super(nama, usia); }
-
-    @Override
-    public void bersuara() { System.out.println(nama + ": Meong~"); }
-
+// --- 3. Driver Class (Main) ---
+public class Main {
     public static void main(String[] args) {
-        Hewan[] hewan = { new Anjing("Rex", 3, "Herder"), new Kucing("Mimi", 2) };
-        for (Hewan h : hewan) { h.makan(); h.bersuara(); } // Polymorphism!
+        System.out.println("--- Objek Parent ---");
+        Parent p = new Parent();
+        p.display();
+
+        System.out.println("\\n--- Objek Child ---");
+        Child c = new Child();
+        c.display();
+        c.sayHello();
     }
 }`
   },
   "abstract-class-and-interface": {
-    title: "Contoh: Abstract Class & Interface",
-    description: "Abstract class memberi template, Interface mendefinisikan kontrak yang harus dipenuhi.",
-    code: `// Abstract class: template dengan method wajib di-override
-public abstract class Bentuk {
-    protected String warna;
-    public Bentuk(String warna) { this.warna = warna; }
-
-    public abstract double hitungLuas();
-    public abstract double hitungKeliling();
-
-    public void tampilkan() {
-        System.out.printf("%s [%s] | Luas: %.2f | Keliling: %.2f%n",
-            getClass().getSimpleName(), warna, hitungLuas(), hitungKeliling());
+    title: "Contoh: Abstract Parent Class",
+    description: "Abstract class memberi template method yang wajib diimplementasikan oleh class turunannya.",
+    language: "java",
+    code: `// --- 1. Abstract Parent Class ---
+abstract class Parent {
+    // Abstract method (tidak punya body, wajib di-override oleh child)
+    abstract void showMessage();
+    
+    // Concrete method (punya body, bisa langsung dipakai child)
+    public void normalMethod() {
+        System.out.println("Ini method biasa di class abstract Parent");
     }
 }
 
-// Interface: kontrak tambahan
-public interface Digambar {
-    void gambar();
+// --- 2. Child Class ---
+class Child extends Parent {
+    // Wajib memberikan implementasi untuk method abstract dari Parent
+    @Override
+    void showMessage() {
+        System.out.println("Pesan dari class Child yang meng-override method abstract");
+    }
 }
 
-// Lingkaran: extends abstract class + implements interface
-public class Lingkaran extends Bentuk implements Digambar {
-    private double r;
-    public Lingkaran(String warna, double r) { super(warna); this.r = r; }
-
-    @Override public double hitungLuas()     { return Math.PI * r * r; }
-    @Override public double hitungKeliling() { return 2 * Math.PI * r; }
-    @Override public void   gambar()         { System.out.println("Menggambar lingkaran r=" + r); }
-}
-
+// --- 3. Driver Class (Main) ---
 public class Main {
     public static void main(String[] args) {
-        Lingkaran l = new Lingkaran("Biru", 7);
-        l.tampilkan();
-        l.gambar();
+        // Parent p = new Parent(); // ERROR: Class abstract tidak bisa di-instansiasi
+        
+        Child obj = new Child();
+        obj.normalMethod(); // Memanggil method warisan dari Parent
+        obj.showMessage();  // Memanggil method hasil override di Child
     }
 }`
   },
   "gui-programming": {
     title: "Contoh: GUI Programming (Swing)",
     description: "Membuat antarmuka grafis interaktif menggunakan Java Swing.",
+    language: "java",
     code: `import javax.swing.*;
 import java.awt.*;
 
@@ -382,9 +351,22 @@ export default function CourseDetailPage() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isLastSlide, setIsLastSlide] = useState(false);
   const [showExample, setShowExample] = useState(false);
-
-  const courseExample = COURSE_EXAMPLES[slug] ?? null;
   const [isOpeningWorkspace, setIsOpeningWorkspace] = useState(false);
+
+  // ── Ambil kode contoh: prioritas dari CODE_EMBED slide di DB, fallback ke static map ──
+  const courseExample = useMemo(() => {
+    // 1. Cek apakah ada slide CODE_EMBED dari database (disisipkan dosen)
+    if (Array.isArray(course?.slideRecords)) {
+      const codeSlide = course.slideRecords.find((s) => s.kind === "CODE_EMBED" && s.payload);
+      if (codeSlide) {
+        const p = codeSlide.payload;
+        const code = p.code ?? p.source ?? p.content ?? null;
+        if (code) return { title: p.title ?? "Contoh Kode", description: p.description ?? "", language: p.language ?? "java", code };
+      }
+    }
+    // 2. Fallback: static map dikurasi dari PDF materi (null jika slug tidak ada = panel disembunyikan)
+    return COURSE_EXAMPLES[slug] ?? null;
+  }, [course?.slideRecords, slug]);
 
   const handleTryInWorkspace = async () => {
     if (!courseExample) return;
@@ -406,11 +388,13 @@ export default function CourseDetailPage() {
       const workspaceId = project.primaryWorkspaceId;
       const projectId   = project.id;
 
-      // 2. Inject example code into the workspace
+      // 2. Inject example code into workspace (gunakan ekstensi sesuai language)
+      const ext = courseExample.language === "python" ? "py" : courseExample.language === "js" ? "js" : "java";
+      const fileName = `Main.${ext}`;
       const codeContent = JSON.stringify({
-        files:      { "Main.java": courseExample.code },
-        activeFile: "Main.java",
-        order:      ["Main.java"],
+        files:      { [fileName]: courseExample.code },
+        activeFile: fileName,
+        order:      [fileName],
       });
       await fetch(`/api/workspaces/${workspaceId}`, {
         method:  "PATCH",
@@ -737,7 +721,7 @@ export default function CourseDetailPage() {
                     <IconBulb size={17} color="white" stroke={2} />
                   </Box>
                   <Stack gap={0}>
-                    <Text fw={800} size="sm" c="dark.8">Contoh Penulisan Class</Text>
+                    <Text fw={800} size="sm" c="dark.8">{courseExample.title}</Text>
                     <Text size="10px" c="dimmed" fw={600}>{courseExample.description}</Text>
                   </Stack>
                 </Group>
@@ -758,7 +742,7 @@ export default function CourseDetailPage() {
                     leftSection={<IconCode size={11} />}
                     fw={700}
                   >
-                    Java
+                    {courseExample.language?.toUpperCase() ?? "Java"}
                   </Badge>
                   <CopyButton value={courseExample.code} timeout={2000}>
                     {({ copied, copy }) => (
@@ -789,7 +773,7 @@ export default function CourseDetailPage() {
                 >
                   <CodeHighlight
                     code={courseExample.code}
-                    language="java"
+                    language={courseExample.language ?? "java"}
                     withCopyButton={false}
                     styles={{
                       root: { borderRadius: 0 },

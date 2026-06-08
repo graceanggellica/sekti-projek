@@ -389,12 +389,12 @@ export default function QuizPage() {
                 <Text style={{ fontSize: 80, fontWeight: 900, color: "#059669", lineHeight: 1.1 }}>
                   {typeof showingScore.score === "number" ? showingScore.score : 0}
                 </Text>
-                <Text size="10px" c="teal.8" fw={600} mt={4}>Percobaan {showingScore.attemptCount} / 3</Text>
+                <Text size="10px" c="teal.8" fw={600} mt={4} style={{ display: 'none' }}>Percobaan {showingScore.attemptCount} / 3</Text>
               </Box>
 
               {/* History Section - Displayed Directly */}
               {scoreHistory.length > 0 && (
-                <Box w="100%" mt="md">
+                <Box w="100%" mt="md" style={{ display: 'none' }}>
                   <Group justify="space-between" align="center" mb={4}>
                     <Text size="xs" fw={700} c="dimmed">Riwayat Percobaan</Text>
                     <Badge variant="light" color="teal" size="xs">
@@ -455,7 +455,7 @@ export default function QuizPage() {
                       }}
                       leftSection={<IconAlertCircle size={18} />}
                     >
-                      Ulangi ({3 - showingScore.attemptCount} Sisa)
+                      Ulangi Kuis
                     </Button>
                   )}
                 </Group>
