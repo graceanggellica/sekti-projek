@@ -296,10 +296,10 @@ Apa yang ingin kamu tanyakan hari ini?`,
             <PlusIcon /> Chat Baru
           </button>
         </div>
-        <div className="ai-chat-status">
+        <div className="ai-chat-status" style={{ display: 'none' }}>
           <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
             {/* Badge Konteks (Minimalis) */}
-            <span className="ai-context-badge-mini" title="MCP Context: AI mengenal profil & tingkat kemampuan Anda.">
+            <span className="ai-context-badge-mini" title="MCP Context: AI mengenal profil &amp; tingkat kemampuan Anda.">
               ✨
             </span>
 

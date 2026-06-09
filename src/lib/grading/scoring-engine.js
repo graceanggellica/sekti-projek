@@ -284,7 +284,7 @@ Sertakan umpan balik konstruktif dalam Bahasa Indonesia.
   try {
     const client = getOpenAIClient();
     const primaryModel = "gpt-4o-mini";
-    const fallbackModel = "gpt-3.5-turbo";
+    const fallbackModel = "gpt-4o-mini";
 
     let completion;
     
