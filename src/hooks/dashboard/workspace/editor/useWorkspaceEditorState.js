@@ -120,6 +120,7 @@ export function useWorkspaceEditorState(options = {}) {
     handleMouseDown,
     isResizing,
     editorHeight,
+    setEditorHeight,
     editorHeightResizeRef,
     setIsResizingEditorHeight,
     isResizingEditorHeight,
@@ -480,6 +481,18 @@ export function useWorkspaceEditorState(options = {}) {
     );
   }, [sendEvent]);
 
+  // Callback untuk menaikkan garis hijau otomatis setelah run
+  const onRunSuccess = useCallback((out) => {
+    lastRunCodeRef.current = files[activeFile];
+    if (autoSaveSchedulerRef.current) {
+      autoSaveSchedulerRef.current(1000); // Trigger auto-save 1s after run
+    }
+    // Automatically raise the green line by reducing editor height to show output
+    if (out && out.trim()) {
+      setEditorHeight(prev => Math.max(160, prev - 260));
+    }
+  }, [files, activeFile, setEditorHeight]);
+
   const { output, setOutput, isRunning, isAgentRunning, agentIteration, runCode } = useWorkspaceRunner({
     files,
     activeFile,
@@ -500,12 +513,7 @@ export function useWorkspaceEditorState(options = {}) {
       // Actually wait, analyzeOutputError is defined below. 
       // It's better to implement agent loop in analyzeOutputError itself or runCode
     },
-    onRunSuccess: (out) => {
-      lastRunCodeRef.current = files[activeFile];
-      if (autoSaveSchedulerRef.current) {
-        autoSaveSchedulerRef.current(1000); // Trigger auto-save 1s after run
-      }
-    },
+    onRunSuccess,
   });
 
   const { quickSave, scheduleAutoSave, isAutoSaving, autoSaveError, lastSavedAt } = useWorkspaceAutosave({

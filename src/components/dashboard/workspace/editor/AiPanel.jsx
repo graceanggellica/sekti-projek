@@ -117,7 +117,18 @@ export function AiPanel() {
               AI Assistant
             </Text>
           </Group>
-
+            <Group gap="xs" align="center">
+              <Tooltip label={enableInlineAiScan ? "Inline AI aktif (saran popup)" : "Inline AI nonaktif"} position="bottom" withArrow>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <Switch
+                    size="sm"
+                    checked={enableInlineAiScan}
+                    onChange={(e) => setEnableInlineAiScan(e.currentTarget.checked)}
+                    aria-label="Toggle inline AI suggestions"
+                  />
+                </div>
+              </Tooltip>
+            </Group>
           <Group gap="xs" align="center">
             {/* Dropdown Menu */}
             <Menu shadow="md" width={200} position="bottom-end" radius="md" offset={4}>
@@ -178,13 +189,20 @@ export function AiPanel() {
                 </Text>
                 {((questionData.test_cases && questionData.test_cases.length > 0) || questionData.expected_output) && (
                   <Box mt="xl">
-                    <Group align="center" gap="xs" mb="md">
-                      <Box style={{ padding: "4px", background: "linear-gradient(135deg, #4f46e5 0%, #818cf8 100%)", borderRadius: "6px", display: "flex", alignItems: "center" }}>
-                        <IconCheck size={14} color="#ffffff" stroke={3} />
+                    {questionData.expected_output && (
+                      <Box mb="lg" p="md" style={{ background: "rgba(59, 130, 246, 0.08)", borderRadius: "16px", border: "1px solid rgba(59, 130, 246, 0.18)" }}>
+                        <Text size="xs" fw={800} c="#1d4ed8" tt="uppercase" letterSpacing={1} mb={8}>
+                          Hasil yang Diharapkan
+                        </Text>
+                        <Box className="wp-ai-codeblock" style={{ background: "#ffffff", borderColor: "rgba(59, 130, 246, 0.18)" }}>
+                          <Text size="sm" style={{ fontFamily: "'Fira Code', 'JetBrains Mono', monospace" }}>
+                            {questionData.expected_output}
+                          </Text>
+                        </Box>
                       </Box>
-                      <Text fw={800} size="md" c="#334155">Test Cases</Text>
-                    </Group>
-                    
+                    )}
+                    {/* Test cases label removed as requested; Expected output shown above */}
+
                     {questionData.test_cases && questionData.test_cases.length > 0 ? (
                       questionData.test_cases.map((tc, idx) => {
                         const hasInput = tc.input && tc.input !== "-";

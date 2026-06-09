@@ -102,6 +102,8 @@ export function EditorPane() {
     rejectProposedCode,
   } = useWorkspaceEditorContext();
 
+  const isErrorOutput = !!output && /error|exception|fail|kesalahan/i.test(output);
+
   const handleEditorDidMount = (editor, monaco) => {
     // Register command untuk menerapkan perbaikan AI dari hover
     editor.addCommand(monaco.KeyCode.F9, (markerJson) => {
@@ -157,7 +159,7 @@ export function EditorPane() {
     // Daftarkan command internal untuk menangkap klik dari link di hover
     monaco.editor.registerCommand("lms.applyFix", (_, markerJson) => {
       try {
-        const marker = JSON.parse(markerJson);
+        const marker = JSON.parse(decodeURIComponent(markerJson));
         proposeFixForMarker(marker);
       } catch (e) {
         console.error("Gagal memproses perbaikan:", e);
@@ -185,13 +187,14 @@ export function EditorPane() {
               type: "chat",
               language: "java",
               code: model.getValue(),
-              question: `Jelaskan error ini secara singkat dan berikan solusinya dalam 2-3 kalimat saja, gunakan bahasa Indonesia yang mudah dipahami pelajar SMK: "${marker.message}" pada baris ${marker.startLineNumber}`,
+              question: `Jelaskan error ini secara singkat dan berikan solusinya dalam 2-3 kalimat saja, gunakan bahasa Indonesia yang mudah dipahami pelajar SMK. Jelaskan penyebabnya, barisnya, dan bagaimana memperbaikinya: "${marker.message}" pada baris ${marker.startLineNumber}`,
               history: [],
             }),
           });
 
           const data = await res.json();
-          const aiExplanation = data.response || "Tidak ada penjelasan.";
+          const aiExplanation = (data.response || "").trim();
+          const explanationText = aiExplanation || `AI belum bisa menjelaskan sekarang. Error: ${marker.message}`;
 
           return {
             range: new monaco.Range(
@@ -201,9 +204,10 @@ export function EditorPane() {
               marker.endColumn
             ),
             contents: [
-              { value: `💡 **Saran AI:**\n\n${aiExplanation}` },
+              { value: `💡 **Saran AI:**\n\n${explanationText}` },
               {
-                value: `\n\n---\n\n[✨ **Terapkan Perbaikan AI**](command:lms.applyFix?${encodeURIComponent(JSON.stringify(JSON.stringify(marker)))})`,
+                // Use single stringify + encodeURIComponent and wrap URL in <> to ensure markdown parses correctly
+                value: `\n\n---\n\n[✨ **Terapkan Perbaikan AI**](<command:lms.applyFix?${encodeURIComponent(JSON.stringify(marker))}>)`,
                 isTrusted: true
               }
             ]

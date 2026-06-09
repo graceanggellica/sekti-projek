@@ -125,7 +125,7 @@ function RiwayatPerforma({ userId }) {
   const latest = history[0];
 
   return (
-    <Card p="md" radius="xl" withBorder shadow="sm" className="hover-lift" style={{ backgroundColor: '#ecfdf5', borderColor: '#d1fae5', position: 'relative', overflow: 'hidden' }}>
+    <Card p="md" radius="xl" withBorder shadow="sm" className="hover-lift" style={{ backgroundColor: '#ecfdf5', borderColor: '#d1fae5', position: 'relative', overflow: 'hidden', display: 'none' }}>
       {/* Gelembung latar belakang */}
       <Box pos="absolute" top={-50} right={100} w={200} h={200} style={{ borderRadius: '50%', background: 'rgba(16, 185, 129, 0.03)', pointerEvents: 'none' }} />
       <Box pos="absolute" bottom={-30} left={-30} w={120} h={120} style={{ borderRadius: '50%', background: 'rgba(16, 185, 129, 0.04)', pointerEvents: 'none' }} />
@@ -351,7 +351,7 @@ export default function MahasiswaProfileInfoPage() {
                   size="sm"
                   onClick={() => router.push("/profile/mahasiswa/edit")}
                   leftSection={<IconEdit size={16} color="var(--mantine-color-teal-6)" />}
-                  style={{ borderColor: 'var(--mantine-color-gray-3)', color: 'var(--mantine-color-dark-6)', fontWeight: 600, boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}
+                  style={{ borderColor: 'var(--mantine-color-gray-3)', color: 'var(--mantine-color-dark-6)', fontWeight: 600, boxShadow: '0 2px 8px rgba(0,0,0,0.04)', display: 'none' }}
                 >
                   Edit Profil
                 </Button>

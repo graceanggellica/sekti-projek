@@ -125,6 +125,7 @@ export function useWorkspaceLayout({ sendEvent, allowCopyPaste = false }) {
     handleMouseDown,
     isResizing,
     editorHeight,
+    setEditorHeight,
     editorHeightResizeRef,
     setIsResizingEditorHeight,
     isResizingEditorHeight,
