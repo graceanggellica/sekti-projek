@@ -7,7 +7,7 @@ import { ActionIcon, Alert, Badge, Box, Button, Card, Code, Group, Menu, Paper, 
 import { notifications } from "@mantine/notifications";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { IconArrowBack, IconArrowForward, IconCheck, IconDownload, IconFile, IconPlus, IconTerminal, IconX, IconLock, IconCalendar, IconExternalLink, IconBook, IconRobot, IconMoon, IconSun, IconSparkles, IconBrain, IconInfoCircle, IconCode, IconPlayerPlay, IconLink, IconMaximize, IconArrowBackUp, IconArrowForwardUp, IconBookmark } from "@tabler/icons-react";
+import { IconArrowBack, IconArrowLeft, IconArrowForward, IconCheck, IconDownload, IconFile, IconPlus, IconTerminal, IconX, IconLock, IconCalendar, IconExternalLink, IconBook, IconRobot, IconMoon, IconSun, IconSparkles, IconBrain, IconInfoCircle, IconCode, IconPlayerPlay, IconLink, IconMaximize, IconArrowBackUp, IconArrowForwardUp, IconBookmark, IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { XAPI_VERBS } from "@/lib/xapi-helpers";
 import { useWorkspaceEditorContext } from "./WorkspaceEditorProvider";
 import { CustomAILogo } from "./CustomAILogo";
@@ -47,6 +47,7 @@ const AnimatedErrorLaptop = () => {
 }
 
 export function EditorPane() {
+  const router = useRouter();
   const errorBoxRef = useRef(null);
   const {
     workspaceLoadError,
@@ -233,8 +234,6 @@ export function EditorPane() {
     baseHandleEditorDidMount(editor, monaco);
   };
 
-  const router = useRouter();
-
   const isDark = isLocalDark;
 
   const handleBeforeMount = (monaco) => {
@@ -269,6 +268,37 @@ export function EditorPane() {
       <Card shadow="xs" padding="xs" bg={isDark ? "#1A1B1E" : "#ffffff"} c={isDark ? "#C1C2C5" : undefined} style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: 0, height: "100%", border: isDark ? "1px solid #2C2E33" : "none" }}>
         <Group justify="space-between" mb="xs" px="xs" py="4">
           <Group gap="md">
+            <Tooltip label="Kembali ke halaman tugas" position="bottom" withArrow>
+              <Box
+                component="button"
+                onClick={() => router.back()}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  width: 34,
+                  height: 34,
+                  background: "linear-gradient(135deg, #20c997 0%, #12b886 100%)",
+                  border: "none",
+                  borderRadius: "50%",
+                  cursor: "pointer",
+                  color: "white",
+                  boxShadow: "0 2px 10px rgba(32, 201, 151, 0.4)",
+                  transition: "all 0.2s ease",
+                  flexShrink: 0,
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = "scale(1.1)";
+                  e.currentTarget.style.boxShadow = "0 4px 16px rgba(32, 201, 151, 0.55)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = "scale(1)";
+                  e.currentTarget.style.boxShadow = "0 2px 10px rgba(32, 201, 151, 0.4)";
+                }}
+              >
+                <IconArrowLeft size={17} stroke={2.5} />
+              </Box>
+            </Tooltip>
             <Group gap="xs" align="center">
               <Box style={{
                 background: "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)",
@@ -339,7 +369,7 @@ export function EditorPane() {
             </Group>
 
             {isReadOnly && submission && (
-              <Group gap="xs">
+              <Group gap="xs" style={{ display: 'none' }}>
                 {(submission.scoreCorrectness !== null || submission.scoreLogic !== null || submission.scoreStructure !== null) ? (
                   <Tooltip label={
                     <Stack gap={4}>
@@ -411,25 +441,53 @@ export function EditorPane() {
               </Tooltip>
             )}
 
-            {!aiPanelOpen && (
-              <Tooltip label="Buka AI Assistant">
-                <ActionIcon
-                  variant="transparent"
-                  size="md"
-                  onClick={() => setAiPanelOpen(true)}
-                  style={{
-                    background: isDark ? "rgba(139, 92, 246, 0.08)" : "rgba(139, 92, 246, 0.05)",
-                    border: isDark ? "1px solid rgba(139, 92, 246, 0.2)" : "1px solid rgba(139, 92, 246, 0.15)",
-                    borderRadius: "8px",
-                    transition: "all 0.2s ease",
-                  }}
-                  onMouseEnter={(e) => e.currentTarget.style.transform = "scale(1.1)"}
-                  onMouseLeave={(e) => e.currentTarget.style.transform = "scale(1)"}
-                >
-                  <CustomAILogo size={20} isDark={isDark} />
-                </ActionIcon>
-              </Tooltip>
-            )}
+            <Tooltip label={aiPanelOpen ? "Tutup AI Assistant" : "Buka AI Assistant"} position="bottom" withArrow>
+              <Box
+                component="button"
+                onClick={() => setAiPanelOpen(!aiPanelOpen)}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "7px",
+                  background: aiPanelOpen
+                    ? "linear-gradient(135deg, #7c3aed 0%, #6366f1 100%)"
+                    : (isDark ? "#25262b" : "#f1f5f9"),
+                  border: aiPanelOpen
+                    ? "none"
+                    : (isDark ? "1px solid #373A40" : "1px solid #e2e8f0"),
+                  borderRadius: "20px",
+                  padding: "5px 11px 5px 7px",
+                  cursor: "pointer",
+                  boxShadow: aiPanelOpen ? "0 2px 10px rgba(124, 58, 237, 0.4)" : "none",
+                  transition: "all 0.25s ease",
+                }}
+                onMouseEnter={(e) => { e.currentTarget.style.opacity = "0.88"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.opacity = "1"; }}
+              >
+                <Box style={{
+                  width: 22,
+                  height: 22,
+                  borderRadius: "50%",
+                  background: aiPanelOpen ? "rgba(255,255,255,0.2)" : "linear-gradient(135deg, #7c3aed 0%, #6366f1 100%)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}>
+                  <CustomAILogo size={13} isDark={aiPanelOpen ? false : isDark} />
+                </Box>
+                <span style={{
+                  fontSize: "12px",
+                  fontWeight: 700,
+                  color: aiPanelOpen ? "white" : (isDark ? "#a78bfa" : "#6d28d9"),
+                  letterSpacing: "0.02em",
+                }}>AI</span>
+                {aiPanelOpen
+                  ? <IconChevronRight size={13} color="rgba(255,255,255,0.8)" stroke={2.5} />
+                  : <IconChevronLeft size={13} color={isDark ? "#a78bfa" : "#7c3aed"} stroke={2.5} />
+                }
+              </Box>
+            </Tooltip>
           </Group>
 
         </Group>
@@ -846,7 +904,6 @@ export function EditorPane() {
                       {output}
                     </Code>
                   </ScrollArea>
-                  {false && (
                   <Box mt="md" style={{ zIndex: 1, position: "relative" }}>
                     <Button
                       size="sm"
@@ -865,7 +922,6 @@ export function EditorPane() {
                     >
                       Analisa Error dengan AI
                     </Button>
-
                     {isAiOutputLoading && (
                       <Group gap="xs" mt="sm">
                         <Loader size="xs" color="red" />
@@ -873,7 +929,6 @@ export function EditorPane() {
                       </Group>
                     )}
                   </Box>
-                  )}
                 </Box>
               ) : (
                 <Box

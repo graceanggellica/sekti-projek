@@ -141,7 +141,7 @@ export function AiPanel() {
               </Menu.Target>
 
               <Menu.Dropdown bg="#ffffff" style={{ border: "1px solid #e2e8f0" }}>
-                {tabs.filter(t => t.id !== "error").map(({ id, label, Icon, color, gradient }) => (
+                {tabs.map(({ id, label, Icon, color, gradient }) => (
                   <Menu.Item
                     key={id}
                     onClick={() => setAiActiveTab(id)}
