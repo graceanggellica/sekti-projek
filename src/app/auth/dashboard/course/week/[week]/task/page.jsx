@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Accordion, Button, Box, Text, Modal, Loader, Alert, Card, ScrollArea, Group, Paper, Title, TextInput, SegmentedControl, Stack, Badge, LoadingOverlay, Code, Tabs, ActionIcon, Grid } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { IconFolder, IconCircleCheck, IconAlertCircle, IconPlus, IconSearch, IconAlertTriangle, IconEye, IconCode, IconTerminal, IconCalendar, IconCheck, IconX, IconPlayerPlay, IconArrowLeft } from "@tabler/icons-react";
+import { IconFolder, IconCircleCheck, IconAlertCircle, IconPlus, IconSearch, IconAlertTriangle, IconEye, IconCode, IconTerminal, IconCalendar, IconCheck, IconX, IconPlayerPlay, IconArrowLeft, IconLock } from "@tabler/icons-react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useXapiTracking } from "@/hooks/useXapiTracking";
@@ -255,7 +255,7 @@ export default function CodingTaskSubmissionPage() {
   // Handlers lainnya diperbarui untuk menggunakan helper
   const isQuestionLocked = (questionId) => {
     const sub = qState[questionId]?.submission;
-    return sub?.attempts >= 3 || sub?.is_final === true;
+    return !!sub?.submitted_at || !!sub?.submittedAt || sub?.is_final === true || sub?.attempts >= 3;
   };
   const getProjectById = (id) => (id ? projects.find((p) => p.id === id) : undefined);
   const openSelectProjectModal = (questionId) => {
@@ -478,14 +478,23 @@ export default function CodingTaskSubmissionPage() {
               return (
                 <Accordion.Item key={q.id} value={q.id}>
                   <Accordion.Control onClick={() => handleTrackInteraction(`task-page#open-question-${q.id}`, `Buka Accordion Soal: ${q.title}`)}>
-                    {q.order ? `${q.order}. ` : ""} {q.title}
-                    {isLocked && (
-                      <Text span c="teal" fw={500} ml="xs">
-                        • Terkunci
+                    <Group gap="xs">
+                      <Text fw={500}>
+                        {q.order ? `${q.order}. ` : ""} {q.title}
                       </Text>
-                    )}
+                      {isLocked && (
+                        <Badge variant="light" color="teal" leftSection={<IconLock size={12} />}>
+                          Terkunci
+                        </Badge>
+                      )}
+                    </Group>
                   </Accordion.Control>
                   <Accordion.Panel>
+                    {isLocked && (
+                      <Alert icon={<IconLock size={16} />} title="Tugas Terkunci" color="teal" variant="light" mb="md">
+                        Jawaban Anda telah dikumpulkan. Tugas ini tidak dapat diubah lagi.
+                      </Alert>
+                    )}
                     <Text component="div" size="sm" style={{ whiteSpace: "pre-line" }} mb="md">
                       {q.instructions}
                     </Text>
@@ -559,14 +568,14 @@ export default function CodingTaskSubmissionPage() {
                     </Paper>
 
                     <Group justify="space-between" mb="xs">
-                      {state?.submission?.submittedAt && (
+                      {(state?.submission?.submitted_at || state?.submission?.submittedAt) && (
                         <Text size="sm" style={{ color: "#000000" }} fw={700}>
-                          Terkirim: {new Date(state.submission.submittedAt).toLocaleString()}
+                          Terkirim: {new Date(state.submission.submitted_at || state.submission.submittedAt).toLocaleString()}
                         </Text>
                       )}
                       {state?.submission && (
                         <Badge variant="light" color={state.submission.attempts >= 3 ? "red" : "blue"} size="md" style={{ display: 'none' }}>
-                          Percobaan: {state.submission.attempts || (state.submission.submittedAt ? 1 : 0)} / 3
+                          Percobaan: {state.submission.attempts || (state.submission.submitted_at || state.submission.submittedAt ? 1 : 0)} / 3
                         </Badge>
                       )}
                     </Group>
@@ -621,10 +630,10 @@ export default function CodingTaskSubmissionPage() {
                           }}
                           color={isLocked ? "gray" : "blue"}
                           variant={isLocked ? "light" : "filled"}
-                          leftSection={<IconPlayerPlay size={16} />}
+                          leftSection={isLocked ? <IconLock size={16} /> : <IconPlayerPlay size={16} />}
                         >
                         {isLocked 
-                            ? (state?.submission?.is_final ? "Jawaban Sudah Final (Terkunci)" : "Batas Percobaan Habis (Terkunci)")
+                            ? (state?.submission?.is_final ? "Jawaban sudah terkunci" : (state?.submission?.submitted_at || state?.submission?.submittedAt ? "Jawaban sudah terkunci" : "Jawaban sudah terkunci"))
                             : "Kumpulkan Jawaban"}
                         </Button>
                         
@@ -657,6 +666,7 @@ export default function CodingTaskSubmissionPage() {
                             e.stopPropagation();
                             handleFinalizeQuestion(q);
                           }}
+                          style={{ display: "none" }}
                         >
                           Sudah Puas dengan Nilainya? Kumpulkan Jawaban Secara Final
                         </Button>

@@ -103,32 +103,63 @@ export function AiPanel() {
       <Box className="wp-ai-light-header">
         <Group justify="space-between" align="center" style={{ width: "100%" }}>
           <Group gap="xs" align="center">
-            <Tooltip label="Tutup AI Panel" position="bottom" withArrow>
+            <Group gap={10} align="center">
+              <Box
+                onClick={() => setAiPanelOpen(false)}
+                style={{ 
+                  display: "flex", 
+                  alignItems: "center", 
+                  justifyContent: "center",
+                  width: 34,
+                  height: 34,
+                  background: "rgba(240, 253, 244, 0.6)",
+                  border: "1px solid rgba(16, 185, 129, 0.3)",
+                  borderRadius: "10px",
+                  cursor: "pointer",
+                  transition: "all 0.2s ease",
+                  boxShadow: "0 2px 4px rgba(0,0,0,0.02)"
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = "scale(1.08)";
+                  e.currentTarget.style.borderColor = "#10b981";
+                  e.currentTarget.style.backgroundColor = "#f0fdf4";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = "scale(1)";
+                  e.currentTarget.style.borderColor = "rgba(16, 185, 129, 0.3)";
+                  e.currentTarget.style.backgroundColor = "rgba(240, 253, 244, 0.6)";
+                }}
+              >
+                <Text 
+                  fw={800} 
+                  variant="gradient"
+                  gradient={{ from: '#3b82f6', to: '#10b981', deg: 135 }}
+                  style={{ 
+                    userSelect: 'none', 
+                    lineHeight: 1, 
+                    fontSize: '22px', 
+                    fontFamily: 'monospace'
+                  }}
+                >
+                  &lt;
+                </Text>
+              </Box>
+
               <ActionIcon
                 variant="transparent"
-                size="md"
+                size="lg"
                 onClick={() => setAiPanelOpen(false)}
-                className="wp-ai-logo-btn"
+                style={{ transition: 'transform 0.2s' }}
+                onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.15)'}
+                onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
               >
-                <CustomAILogo size={22} isDark={false} />
+                <CustomAILogo size={32} isDark={false} />
               </ActionIcon>
-            </Tooltip>
+            </Group>
             <Text fw={800} size="sm" className="wp-ai-title" style={{ marginTop: "2px" }}>
               AI Assistant
             </Text>
           </Group>
-            <Group gap="xs" align="center">
-              <Tooltip label={enableInlineAiScan ? "Inline AI aktif (saran popup)" : "Inline AI nonaktif"} position="bottom" withArrow>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <Switch
-                    size="sm"
-                    checked={enableInlineAiScan}
-                    onChange={(e) => setEnableInlineAiScan(e.currentTarget.checked)}
-                    aria-label="Toggle inline AI suggestions"
-                  />
-                </div>
-              </Tooltip>
-            </Group>
           <Group gap="xs" align="center">
             {/* Dropdown Menu */}
             <Menu shadow="md" width={200} position="bottom-end" radius="md" offset={4}>

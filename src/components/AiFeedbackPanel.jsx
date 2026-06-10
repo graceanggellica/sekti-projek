@@ -89,6 +89,7 @@ function MdContent({ content, onApplyCode }) {
                   className="ai-apply-code-btn"
                   onClick={() => onApplyCode(codeString)}
                   title="Terapkan kode ini ke editor"
+                  style={{ display: "none" }}
                 >
                   <MagicIcon /> Terapkan ke Editor
                 </button>
@@ -361,9 +362,7 @@ Apa yang ingin kamu tanyakan hari ini?`,
                 {msg.role === "assistant" ? (
                   <MdContent
                     content={msg.content}
-                    onApplyCode={proposeCodeChange ? (newCode) => {
-                      proposeCodeChange(newCode);
-                    } : null}
+                    onApplyCode={null}
                   />
                 ) : (
                   <div style={{ display: "flex", flexDirection: "column" }}>
@@ -451,7 +450,7 @@ Apa yang ingin kamu tanyakan hari ini?`,
                 <div className="ai-typing-dots">
                   <span /><span /><span />
                 </div>
-                <div className="ai-loading-context-text">AI sedang memproses konteks & riwayat...</div>
+                <div className="ai-loading-context-text">tunggu yaa, sedang di kerjakan</div>
               </div>
             </div>
           )}

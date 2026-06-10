@@ -241,7 +241,7 @@ export default function EditMahasiswaProfilePage() {
                       color="teal.4" 
                       variant="light"
                       className="btn-hover-lift"
-                      style={{ position: "absolute", bottom: 0, right: 0, cursor: "pointer", border: "2px solid white", boxShadow: "0 2px 5px rgba(0,0,0,0.1)", backgroundColor: "#ccfbf1", color: "#0f766e" }}
+                      style={{ display: "none", position: "absolute", bottom: 0, right: 0, cursor: "pointer", border: "2px solid white", boxShadow: "0 2px 5px rgba(0,0,0,0.1)", backgroundColor: "#ccfbf1", color: "#0f766e" }}
                     >
                       <IconCamera size={14} stroke={2} />
                     </ThemeIcon>
