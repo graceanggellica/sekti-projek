@@ -15,6 +15,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useUser } from "@/hooks/useUser";
 import RobotLoader from "@/components/RobotLoader";
+import { ENABLE_SCORING } from "@/lib/featureFlags";
 
 // ─── FEATURE FLAG ───────────────────────────────────────────────────────────
 // Set ke `true` untuk mengaktifkan kembali halaman Leaderboard
@@ -249,7 +250,9 @@ export default function LeaderboardPage() {
             {/* Rank 2 - Silver */}
             <Stack gap={0} align="center" justify="flex-end" style={{ width: 140 }}>
               <MedalBanner rank="2" name={sortedData[1]?.name} type="silver" />
-              <Text fw={900} size="10px" c="blue.7" mt={12} mb={4}>{(Number(sortedData[1]?.scoreForRank)||0).toLocaleString()} XP</Text>
+              {ENABLE_SCORING && (
+                <Text fw={900} size="10px" c="blue.7" mt={12} mb={4}>{(Number(sortedData[1]?.scoreForRank)||0).toLocaleString()} XP</Text>
+              )}
               <Paper w="100%" h={80} style={{ 
                 background: "linear-gradient(135deg, #94A3B8 0%, #475569 100%)", 
                 borderTop: "3px solid #F1F5F9",
@@ -260,7 +263,8 @@ export default function LeaderboardPage() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                padding: '0 8px'
+                padding: '0 8px',
+                marginTop: ENABLE_SCORING ? 0 : 12
               }}>
                 <Box style={{ position: 'absolute', top: 0, left: '-50%', width: '200%', height: '100%', background: 'linear-gradient(45deg, transparent 45%, rgba(255,255,255,0.1) 50%, transparent 55%)', transform: 'rotate(-20deg)' }} />
                 <Text fw={900} size="12px" c="white" ta="center" style={{ zIndex: 2, textShadow: '0 1px 3px rgba(0,0,0,0.5)', lineHeight: 1.1 }}>
@@ -272,10 +276,12 @@ export default function LeaderboardPage() {
             {/* Rank 1 - Gold */}
             <Stack gap={0} align="center" justify="flex-end" style={{ width: 160, zIndex: 10 }}>
               <MedalBanner rank="1" name={sortedData[0]?.name} type="gold" />
-              <Group gap={4} align="center" mt={16} mb={4}>
-                <IconTrophy size={14} color="#F59E0B" fill="#F59E0B" />
-                <Text fw={900} size="12px" c="yellow.8">{(Number(sortedData[0]?.scoreForRank)||0).toLocaleString()} XP</Text>
-              </Group>
+              {ENABLE_SCORING && (
+                <Group gap={4} align="center" mt={16} mb={4}>
+                  <IconTrophy size={14} color="#F59E0B" fill="#F59E0B" />
+                  <Text fw={900} size="12px" c="yellow.8">{(Number(sortedData[0]?.scoreForRank)||0).toLocaleString()} XP</Text>
+                </Group>
+              )}
               <Paper w="100%" h={115} style={{ 
                 background: "linear-gradient(135deg, #F59E0B 0%, #D97706 100%)", 
                 borderTop: "3px solid #FEF3C7",
@@ -286,7 +292,8 @@ export default function LeaderboardPage() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                padding: '0 10px'
+                padding: '0 10px',
+                marginTop: ENABLE_SCORING ? 0 : 16
               }}>
                 <Box style={{ position: 'absolute', top: 0, left: '-50%', width: '200%', height: '100%', background: 'linear-gradient(45deg, transparent 45%, rgba(255,255,255,0.2) 50%, transparent 55%)', transform: 'rotate(-20deg)' }} />
                 <Text fw={900} size="14px" c="white" ta="center" style={{ zIndex: 2, textShadow: '0 2px 4px rgba(0,0,0,0.5)', lineHeight: 1.1 }}>
@@ -298,7 +305,9 @@ export default function LeaderboardPage() {
             {/* Rank 3 - Bronze */}
             <Stack gap={0} align="center" justify="flex-end" style={{ width: 140 }}>
               <MedalBanner rank="3" name={sortedData[2]?.name} type="bronze" />
-              <Text fw={900} size="10px" c="orange.7" mt={12} mb={4}>{(Number(sortedData[2]?.scoreForRank)||0).toLocaleString()} XP</Text>
+              {ENABLE_SCORING && (
+                <Text fw={900} size="10px" c="orange.7" mt={12} mb={4}>{(Number(sortedData[2]?.scoreForRank)||0).toLocaleString()} XP</Text>
+              )}
               <Paper w="100%" h={55} style={{ 
                 background: "linear-gradient(135deg, #EA580C 0%, #9A3412 100%)", 
                 borderTop: "3px solid #FFEDD5",
@@ -309,7 +318,8 @@ export default function LeaderboardPage() {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                padding: '0 8px'
+                padding: '0 8px',
+                marginTop: ENABLE_SCORING ? 0 : 12
               }}>
                 <Box style={{ position: 'absolute', top: 0, left: '-50%', width: '200%', height: '100%', background: 'linear-gradient(45deg, transparent 45%, rgba(255,255,255,0.1) 50%, transparent 55%)', transform: 'rotate(-20deg)' }} />
                 <Text fw={900} size="11px" c="white" ta="center" style={{ zIndex: 2, textShadow: '0 1px 3px rgba(0,0,0,0.5)', lineHeight: 1.1 }}>
@@ -360,13 +370,15 @@ export default function LeaderboardPage() {
               <Grid.Col span={1}>
                 <Text size="10px" fw={900} c="dimmed" ta="center" tt="uppercase">Level</Text>
               </Grid.Col>
-              <Grid.Col span={4}>
+              <Grid.Col span={ENABLE_SCORING ? 4 : 6}>
                 <Text size="10px" fw={900} c="dimmed" tt="uppercase" pl="md">Mahasiswa</Text>
               </Grid.Col>
-              <Grid.Col span={3}>
-                <Text size="10px" fw={900} c="dimmed" ta="center" tt="uppercase">Skor</Text>
-              </Grid.Col>
-              <Grid.Col span={3}>
+              {ENABLE_SCORING && (
+                <Grid.Col span={3}>
+                  <Text size="10px" fw={900} c="dimmed" ta="center" tt="uppercase">Skor</Text>
+                </Grid.Col>
+              )}
+              <Grid.Col span={ENABLE_SCORING ? 3 : 4}>
                 <Text size="10px" fw={900} c="dimmed" ta="right" tt="uppercase">Progres Level</Text>
               </Grid.Col>
             </Grid>
@@ -393,9 +405,9 @@ export default function LeaderboardPage() {
                     radius="lg"
                     p="sm"
                     shadow={isCurrentUser ? "md" : "xs"}
-                    onClick={() => setSelectedUser(user)}
+                    onClick={() => { if (ENABLE_SCORING) setSelectedUser(user); }}
                     style={{
-                      cursor: "pointer",
+                      cursor: ENABLE_SCORING ? "pointer" : "default",
                       backgroundColor: isCurrentUser ? "#f0fdf4" : (isTop3 ? "rgba(37,99,235,0.03)" : "white"),
                       border: isCurrentUser ? "2px solid #22c55e" : (isTop3 ? "2px solid rgba(37,99,235,0.15)" : "1px solid #f1f5f9"),
                       transition: "all 0.2s ease",
@@ -418,7 +430,7 @@ export default function LeaderboardPage() {
                       </Grid.Col>
 
                       {/* Profile & Name */}
-                      <Grid.Col span={4}>
+                      <Grid.Col span={ENABLE_SCORING ? 4 : 6}>
                         <Group gap="sm" wrap="nowrap" pl="md">
                           <Avatar
                             src={user.avatar || null}
@@ -448,19 +460,21 @@ export default function LeaderboardPage() {
                       </Grid.Col>
 
                       {/* Score */}
-                      <Grid.Col span={3}>
-                        <Stack gap={0} align="center">
-                          <Text fw={900} size="md" c="blue.9" lh={1}>
-                            {(Number(user.scoreForRank) || 0).toLocaleString()}
-                          </Text>
-                          <Text size="9px" fw={800} c="dimmed" tt="uppercase" ls={0.5}>
-                            {filter === "overall" ? "Total XP" : filter.toUpperCase()}
-                          </Text>
-                        </Stack>
-                      </Grid.Col>
+                      {ENABLE_SCORING && (
+                        <Grid.Col span={3}>
+                          <Stack gap={0} align="center">
+                            <Text fw={900} size="md" c="blue.9" lh={1}>
+                              {(Number(user.scoreForRank) || 0).toLocaleString()}
+                            </Text>
+                            <Text size="9px" fw={800} c="dimmed" tt="uppercase" ls={0.5}>
+                              {filter === "overall" ? "Total XP" : filter.toUpperCase()}
+                            </Text>
+                          </Stack>
+                        </Grid.Col>
+                      )}
 
                       {/* Progress */}
-                      <Grid.Col span={3}>
+                      <Grid.Col span={ENABLE_SCORING ? 3 : 4}>
                         <Stack gap={4}>
                           <Group justify="space-between" mb={-4}>
                             <Text size="9px" fw={800} c="dimmed">PROGRESS</Text>

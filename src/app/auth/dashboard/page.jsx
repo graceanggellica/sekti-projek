@@ -8,15 +8,18 @@ import {
 import { useRouter } from "next/navigation";
 import {
   IconCode, IconBook2, IconQuestionMark, IconCheck, IconTargetArrow,
-  IconInfoCircle, IconChevronRight, IconTrendingUp, IconCalendar,
+  IconInfoCircle, IconChevronRight, IconChevronLeft, IconTrendingUp, IconCalendar,
   IconFlame, IconClipboardList, IconStar, IconAward, IconBolt,
   IconDownload, IconFilter, IconTrophy, IconArrowUpRight, IconCopy
 } from "@tabler/icons-react";
 import { useUser } from "@/hooks/useUser";
 import { useState, useMemo, useEffect, Fragment } from "react";
+import { useXapiTracking } from "@/hooks/useXapiTracking";
+import dayjs from "dayjs";
 import { notifications } from "@mantine/notifications";
 import { ResponsiveContainer, PieChart, Pie, Cell, BarChart, CartesianGrid, XAxis, YAxis, Tooltip as RechartsTooltip, Bar } from "recharts";
 import RouteSkeleton from "@/components/loading/RouteSkeleton";
+import { ENABLE_SCORING } from "@/lib/featureFlags";
 
 // ─── FEATURE FLAGS ───────────────────────────────────────────────────────────
 // Set ke `true` untuk menampilkan kembali fitur gamifikasi di dashboard
@@ -46,6 +49,23 @@ export default function MahasiswaDashboard() {
   const goCourse = () => router.push("/auth/dashboard/course");
 
   const handleTaskAction = (task) => {
+    // Track navigation / start interaction before navigating
+    try {
+      if (task.type === 'read' && task.slug) {
+        trackInteraction(`dashboard:open-material:${task.slug}`, `Open material ${task.title}`);
+      }
+      if (task.type === 'quiz' && task.quizId) {
+        trackInteraction(`dashboard:open-quiz:${task.quizId}`, `Open quiz ${task.title}`);
+        // best-effort: emit an initialized/attempt signal for telemetry (attempt id is a nav marker)
+        trackQuizAttempt(String(task.quizId), task.title, `nav-${Date.now()}`);
+      }
+      if (task.type === 'code' && task.weekId) {
+        trackInteraction(`dashboard:open-code:${task.weekId}`, `Open coding ${task.title}`);
+      }
+    } catch (e) {
+      console.warn('Tracking error', e);
+    }
+
     if (task.type === "quiz" && task.quizId) {
       router.push(`/auth/dashboard/quiz/${task.quizId}`);
     } else if (task.type === "code" && task.weekId) {
@@ -72,6 +92,10 @@ export default function MahasiswaDashboard() {
   // Mock Data / Context
   const [stats, setStats] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [displayedMonth, setDisplayedMonth] = useState(new Date());
+  const { trackInteraction, trackMaterialInitialized, trackQuizAttempt, trackTaskSubmissionInitiated } = useXapiTracking();
+
+  // monthSummary removed: mini popover card disabled per UX request
 
   // Fetch Stats
   useEffect(() => {
@@ -107,8 +131,8 @@ export default function MahasiswaDashboard() {
 
   // Dynamic Date Info
   const now = new Date();
-  const currentMonthName = now.toLocaleString('default', { month: 'long' });
-  const currentYear = now.getFullYear();
+  const currentMonthName = displayedMonth.toLocaleString('default', { month: 'long' });
+  const currentYear = displayedMonth.getFullYear();
   const todayDate = now.getDate();
 
   // Calculate current week range (Sun to Sat)
@@ -181,15 +205,25 @@ export default function MahasiswaDashboard() {
   const calendarEvents = stats?.calendarEvents || {};
 
   const calendarDays = useMemo(() => {
-    const year = now.getFullYear();
-    const month = now.getMonth();
+    const year = displayedMonth.getFullYear();
+    const month = displayedMonth.getMonth();
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const days = [];
     for (let d = 1; d <= daysInMonth; d++) {
       const dateObj = new Date(year, month, d);
-      const isToday = d === todayDate && dateObj.getMonth() === month && dateObj.getFullYear() === year;
+      const isToday = d === todayDate && dateObj.getMonth() === now.getMonth() && dateObj.getFullYear() === now.getFullYear();
       const isCurrentWeek = dateObj >= startOfWeek && dateObj <= endOfWeek;
-      const dayEvents = calendarEvents[d] || [];
+      const iso = dayjs(dateObj).format('YYYY-MM-DD');
+      // Deduplicate events client-side by type+label+deadline/event timestamp to avoid duplicates
+      const rawDayEvents = (stats?.calendarEvents && stats.calendarEvents[iso]) || [];
+      const dayEvents = (() => {
+        const map = new Map();
+        for (const ev of rawDayEvents) {
+          const key = `${ev.type}:${ev.label}:${ev.deadlineISO || ev.eventISO || ''}`;
+          if (!map.has(key)) map.set(key, ev);
+        }
+        return Array.from(map.values());
+      })();
       days.push({
         id: `${year}-${month + 1}-${d}`,
         date: d,
@@ -199,7 +233,7 @@ export default function MahasiswaDashboard() {
       });
     }
     return days;
-  }, [now, todayDate, startOfWeek, endOfWeek, calendarEvents]);
+  }, [displayedMonth, now, todayDate, startOfWeek, endOfWeek, stats]);
 
   // Real task data from API
   const rawCompleted = stats?.completedTasks || [];
@@ -333,7 +367,6 @@ export default function MahasiswaDashboard() {
           </Box>
         </Grid.Col>
 
-        {/* Distribusi Nilai Tugas & Quiz */}
         <Grid.Col span={{ base: 12, md: 4 }}>
           <Box
             p="md"
@@ -421,9 +454,22 @@ export default function MahasiswaDashboard() {
             }}
           >
             <Group justify="space-between" align="center" mb={0} wrap="nowrap" h={32}>
-              <Group gap="xs" wrap="nowrap" style={{ flex: 1, minWidth: 0 }}>
-                <ThemeIcon color="indigo.6" variant="light" size="sm" radius="md"><IconCalendar size={14} /></ThemeIcon>
-                <Text suppressHydrationWarning fw={800} size="xs" lh={1.2} truncate="end" c="gray.9">{currentMonthName} {currentYear}</Text>
+              <Group gap="xs" wrap="nowrap" style={{ flex: 1, minWidth: 0, alignItems: 'center' }}>
+                <Group wrap="nowrap" align="center" style={{ cursor: 'default' }}>
+                  <ThemeIcon color="indigo.6" variant="light" size="sm" radius="md"><IconCalendar size={14} /></ThemeIcon>
+                  <ActionIcon
+                    size="xs"
+                    variant="filled"
+                    onClick={() => setDisplayedMonth(d => dayjs(d).subtract(1, 'month').toDate())}
+                    aria-label="previous month"
+                    style={{ marginLeft: 6, padding: 6, backgroundColor: '#bfdbfe', color: '#1e40af' }}
+                  >
+                    ◀
+                  </ActionIcon>
+                  <Text suppressHydrationWarning fw={800} size="xs" lh={1.2} truncate="end" c="gray.9" style={{ marginLeft: 6 }}>{dayjs(displayedMonth).format('MMMM')}</Text>
+                  <Text suppressHydrationWarning fw={800} size="xs" lh={1.2} truncate="end" c="gray.9" style={{ marginLeft: 4 }}>{displayedMonth.getFullYear()}</Text>
+                  <ActionIcon size="xs" variant="filled" onClick={() => setDisplayedMonth(d => dayjs(d).add(1, 'month').toDate())} style={{ marginLeft: 6, padding: 6, backgroundColor: '#bfdbfe', color: '#1e40af' }}>▶</ActionIcon>
+                </Group>
               </Group>
               <Group gap={2}>
                 <MantineTooltip label="Export Kalender" position="bottom" withArrow>
@@ -483,11 +529,21 @@ export default function MahasiswaDashboard() {
                     position: "relative"
                   }}
                   onClick={() => {
-                    if (events.length === 1 && (events[0].type === 'quiz' || events[0].type === 'code')) {
-                      handleEventClick(events[0]);
-                    } else {
-                      setKalenderModal({ date, events });
-                    }
+                                // ensure events passed to modal are deduplicated client-side
+                                const deduped = (() => {
+                                  const m = new Map();
+                                  for (const ev of events) {
+                                    const k = `${ev.type}:${ev.label}:${ev.deadlineISO || ev.eventISO || ''}`;
+                                    if (!m.has(k)) m.set(k, ev);
+                                  }
+                                  return Array.from(m.values());
+                                })();
+
+                                if (deduped.length === 1 && (deduped[0].type === 'quiz' || deduped[0].type === 'code')) {
+                                  handleEventClick(deduped[0]);
+                                } else {
+                                  setKalenderModal({ date, events: deduped });
+                                }
                   }}
                 >
                   {date}
@@ -954,8 +1010,12 @@ export default function MahasiswaDashboard() {
                               <Text fw={800} size="xs" lh={1.1} c="dark.9" truncate>{task.title}</Text>
                               <Group gap={4}>
                                 <Text size="9px" fw={800} c="dimmed">W{task.week}</Text>
-                                <Divider orientation="vertical" h={8} />
-                                <Badge size="xs" variant="light" color="teal" h={14} px={4} style={{ fontSize: '8px' }} fw={900}>{task.score || 0} Pts</Badge>
+                                {ENABLE_SCORING && (
+                                  <>
+                                    <Divider orientation="vertical" h={8} />
+                                    <Badge size="xs" variant="light" color="teal" h={14} px={4} style={{ fontSize: '8px' }} fw={900}>{task.score || 0} Pts</Badge>
+                                  </>
+                                )}
                               </Group>
                             </Stack>
                           </Group>
@@ -1068,7 +1128,7 @@ export default function MahasiswaDashboard() {
               <IconCalendar size={18} />
             </ThemeIcon>
             <Text fw={700} size="xl" c="gray.9" style={{ letterSpacing: "-0.5px" }}>
-              Agenda {kalenderModal?.date} {currentMonthName}
+              Agenda {kalenderModal?.date} {currentMonthName} {currentYear}
             </Text>
           </Group>
         }
@@ -1089,11 +1149,8 @@ export default function MahasiswaDashboard() {
         {kalenderModal && (
           <Stack gap="md">
             {kalenderModal.events.map((event, idx) => {
-              const isQuiz = event.type === "quiz";
-              const color = isQuiz ? "blue" : "green";
-              const bgColor = isQuiz ? "#dbeafe" : "#dcfce7";
-              const borderColor = isQuiz ? "#3b82f6" : "#22c55e";
-
+              // Determine badge color: opening (yellow), deadline (red), otherwise by type
+              const typeColor = event.isOpening ? 'yellow' : event.isDeadline ? 'red' : (event.type === 'quiz' ? 'blue' : event.type === 'code' ? 'teal' : 'gray');
               return (
                 <Paper
                   key={idx}
@@ -1101,64 +1158,49 @@ export default function MahasiswaDashboard() {
                   radius="16px"
                   withBorder
                   style={{
-                    backgroundColor: bgColor,
-                    borderColor: borderColor,
-                    transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
-                    cursor: "pointer"
+                    backgroundColor: '#f8fafc',
+                    borderColor: '#e2e8f0',
+                    transition: 'all 0.2s ease',
+                    cursor: 'pointer'
                   }}
                   onClick={() => handleEventClick(event)}
                 >
-                  <Group justify="space-between" align="flex-start" wrap="nowrap">
-                    <Group gap="md" wrap="nowrap">
-                      <Box>
-                        <Group gap={6} mb={4}>
-                          <Badge
-                            size="xs"
-                            variant="dot"
-                            color={color}
-                            styles={{ label: { fontWeight: 800, letterSpacing: "0.5px" } }}
-                          >
-                            {event.type.toUpperCase()}
-                          </Badge>
-                          {event.isDone && (
-                            <Badge size="xs" variant="filled" color="teal" radius="sm">LULUS</Badge>
-                          )}
-                          {event.isDeadline && (
-                            <Badge size="xs" variant="filled" color="red" radius="sm">DEADLINE</Badge>
-                          )}
-                        </Group>
-                        <Text fw={800} size="md" c="dark.9" lh={1.3}>
-                          {event.label}
-                        </Text>
-                        <Group gap="xs" mt={6}>
-                          <Group gap={4}>
-                            <IconCalendar size={12} color="#495057" />
-                            <Text size="xs" fw={700} c="dark.7">{kalenderModal?.date} {currentMonthName}</Text>
-                          </Group>
-                          {event.time && (
-                            <>
-                              <Divider orientation="vertical" color="gray.4" />
-                              <Group gap={4}>
-                                <Text size="10px">⏰</Text>
-                                <Text size="xs" fw={700} c="dark.7">{event.time}</Text>
-                              </Group>
-                            </>
-                          )}
-                        </Group>
-                        {event.score !== undefined && (
-                          <Box mt={8} sx={{ backgroundColor: '#f8fafc', borderRadius: 8, padding: 12 }}>
-                            <SimpleGrid cols={2} spacing="xs">
-                              <Text size="xs" fw={600}>Score</Text>
-                              <Text size="xs" fw={600}>{event.score}</Text>
-                              <Text size="xs" fw={600}>XP</Text>
-                              <Text size="xs" fw={600}>{event.xp}</Text>
-                              <Text size="xs" fw={600}>Status</Text>
-                              <Text size="xs" fw={600}>{event.status}</Text>
-                            </SimpleGrid>
-                          </Box>
-                        )}
-                      </Box>
+                  <Group direction="column" spacing="xs">
+                    <Group justify="space-between" align="center">
+                      <Group align="center" gap={8}>
+                        <Badge size="xs" variant="dot" color={typeColor} styles={{ label: { fontWeight: 800 } }}>{event.isOpening ? 'AKSES' : event.isDeadline ? 'DEADLINE' : (event.type || '').toUpperCase()}</Badge>
+                        {event.isDone && <Badge size="xs" variant="filled" color="teal">LULUS</Badge>}
+                      </Group>
                     </Group>
+
+                    <Text fw={800} size="md" c="dark.9">{event.label}</Text>
+
+                    <Stack spacing={4}>
+                      {/* Opening point: show only access date/time */}
+                      {event.isOpening && (
+                        <>
+                          {event.eventISO && <Text size="sm">Tanggal Bisa Diakses: <Text span fw={800}>{dayjs(event.eventISO).format('D MMM YYYY')}</Text></Text>}
+                          {event.time && <Text size="sm">Jam Bisa Diakses: <Text span fw={800}>{event.time}</Text></Text>}
+                        </>
+                      )}
+
+                      {/* Done point: show only score and work timestamp */}
+                      {event.isDone && (
+                        <>
+                          {(event.score !== undefined && event.score !== null) && <Text size="sm">Nilai / Score: <Text span fw={800}>{event.score}</Text></Text>}
+                          {event.eventISO && <Text size="sm">Tanggal Pengerjaan: <Text span fw={800}>{dayjs(event.eventISO).format('D MMM YYYY')}</Text></Text>}
+                          {event.time && <Text size="sm">Jam Pengerjaan: <Text span fw={800}>{event.time}</Text></Text>}
+                        </>
+                      )}
+
+                      {/* Deadline point: show only deadline date/time */}
+                      {event.isDeadline && (
+                        <>
+                          {event.formattedDeadline && <Text size="sm">Tanggal Deadline: <Text span fw={800}>{event.formattedDeadline.split(' - ')[0]}</Text></Text>}
+                          {event.deadlineISO && <Text size="sm">Jam Deadline: <Text span fw={800}>{dayjs(event.deadlineISO).format('HH:mm')}</Text></Text>}
+                        </>
+                      )}
+                    </Stack>
                   </Group>
                 </Paper>
               );
@@ -1232,35 +1274,41 @@ export default function MahasiswaDashboard() {
                   {/* Score Card for Quiz/Code */}
                   {!isRead ? (
                     <Stack gap="md">
-                      <Grid gutter="md">
-                        <Grid.Col span={ENABLE_GAMIFICATION ? 6 : 12}>
-                          <Paper p="md" radius="xl" bg={lightBg} style={{ border: `1px solid var(--mantine-color-${mainColor}-2)`, height: "100%" }}>
-                            <Stack gap={4} align="center" justify="center" h="100%">
-                              <Text size="10px" fw={900} c={`${mainColor}.7`} tt="uppercase" ls={1}>Skor Utama</Text>
-                              <Text fw={900} size={42} lh={1} c={`${mainColor}.9`}>{detailModal.cognitive || 0}</Text>
-                            </Stack>
-                          </Paper>
-                        </Grid.Col>
-                        {ENABLE_GAMIFICATION && (
-                          <Grid.Col span={6}>
+                      {ENABLE_SCORING && (
+                        <Grid gutter="md">
+                          <Grid.Col span={ENABLE_GAMIFICATION ? 6 : 12}>
                             <Paper p="md" radius="xl" bg={lightBg} style={{ border: `1px solid var(--mantine-color-${mainColor}-2)`, height: "100%" }}>
                               <Stack gap={4} align="center" justify="center" h="100%">
-                                <Text size="10px" fw={900} c={`${mainColor}.7`} tt="uppercase" ls={1}>Speed Bonus</Text>
-                                <Group gap={6} align="flex-end" justify="center">
-                                  <Text fw={900} size={42} lh={1} c={`${mainColor}.9`}>+{detailModal.active || 0}</Text>
-                                  <IconBolt size={24} color={`var(--mantine-color-${mainColor}-5)`} style={{ marginBottom: 6 }} />
-                                </Group>
+                                <Text size="10px" fw={900} c={`${mainColor}.7`} tt="uppercase" ls={1}>Skor Utama</Text>
+                                <Text fw={900} size={42} lh={1} c={`${mainColor}.9`}>{detailModal.cognitive || 0}</Text>
                               </Stack>
                             </Paper>
                           </Grid.Col>
-                        )}
-                      </Grid>
+                          {ENABLE_GAMIFICATION && (
+                            <Grid.Col span={6}>
+                              <Paper p="md" radius="xl" bg={lightBg} style={{ border: `1px solid var(--mantine-color-${mainColor}-2)`, height: "100%" }}>
+                                <Stack gap={4} align="center" justify="center" h="100%">
+                                  <Text size="10px" fw={900} c={`${mainColor}.7`} tt="uppercase" ls={1}>Speed Bonus</Text>
+                                  <Group gap={6} align="flex-end" justify="center">
+                                    <Text fw={900} size={42} lh={1} c={`${mainColor}.9`}>+{detailModal.active || 0}</Text>
+                                    <IconBolt size={24} color={`var(--mantine-color-${mainColor}-5)`} style={{ marginBottom: 6 }} />
+                                  </Group>
+                                </Stack>
+                              </Paper>
+                            </Grid.Col>
+                          )}
+                        </Grid>
+                      )}
                       {!isRead && (
                         <Box mt="xs">
                           <Text fw={600}>Informasi Aktivitas</Text>
-                          <Text>Nilai Diperoleh: {detailModal.score}</Text>
-                          <Text>Score: {detailModal.score}</Text>
-                          {ENABLE_GAMIFICATION && <Text>XP: {detailModal.xp}</Text>}
+                          {ENABLE_SCORING && (
+                            <>
+                              <Text>Nilai Diperoleh: {detailModal.score}</Text>
+                              <Text>Score: {detailModal.score}</Text>
+                            </>
+                          )}
+                          {ENABLE_GAMIFICATION && ENABLE_SCORING && <Text>XP: {detailModal.xp}</Text>}
                           <Text>Status: {detailModal.status}</Text>
                           <Text>Deadline: {detailModal.deadlineDate} {detailModal.deadlineTime}</Text>
                           <Text>Tanggal Pengumpulan: {detailModal.submissionDate}</Text>
@@ -1273,7 +1321,7 @@ export default function MahasiswaDashboard() {
                           <Text fw={600}>Progres Materi</Text>
                           <Text>Status: {detailModal.progressStatus}</Text>
                           <Text>Persentase: {detailModal.progressPercent}%</Text>
-                          {ENABLE_GAMIFICATION && <Text>XP: {detailModal.xp}</Text>}
+                          {ENABLE_GAMIFICATION && ENABLE_SCORING && <Text>XP: {detailModal.xp}</Text>}
                           <Text>Terakhir Diakses: {detailModal.lastAccess}</Text>
                         </Box>
                       )}
@@ -1293,7 +1341,7 @@ export default function MahasiswaDashboard() {
                   )}
 
                   {/* Total XP Bar (if not read) */}
-                  {!isRead && ENABLE_GAMIFICATION && (
+                  {!isRead && ENABLE_GAMIFICATION && ENABLE_SCORING && (
                     <Box>
                       <Group justify="space-between" mb={10}>
                         <Text size="sm" fw={800} c="dark.9">Total XP Didapat</Text>
@@ -1429,6 +1477,62 @@ export default function MahasiswaDashboard() {
         </Stack>
       </Modal>
 
+      {/* Event Detail Modal (opened when a single calendar dot/event is clicked) */}
+      <Modal
+        opened={eventDetailModal}
+        onClose={() => { setSelectedEvent(null); setEventDetailModal(false); }}
+        title={<Text fw={700} size="lg" c="dark.9">Detail Aktivitas</Text>}
+        centered
+        radius={20}
+        size="sm"
+      >
+        {selectedEvent && (
+          <Box p="md">
+            <Stack gap="sm">
+              <Group align="center" position="apart">
+                <Group>
+                  <ThemeIcon color={selectedEvent.type === 'quiz' ? 'blue' : selectedEvent.type === 'code' ? 'teal' : 'orange'} radius="md">
+                    {selectedEvent.type === 'quiz' ? <IconQuestionMark size={16} /> : selectedEvent.type === 'code' ? <IconCode size={16} /> : <IconBook2 size={16} />}
+                  </ThemeIcon>
+                  <Text fw={800}>{selectedEvent.label}</Text>
+                </Group>
+                {selectedEvent.isDeadline && <Badge color="red" variant="light">Deadline</Badge>}
+              </Group>
+
+              <Stack spacing={6} mt="sm">
+                {/* Opening (access) point: show only access date/time */}
+                {selectedEvent.isOpening && (
+                  <>
+                    <Text size="sm">Nama aktivitas: <Text span fw={800}>{selectedEvent.label}</Text></Text>
+                    {selectedEvent.eventISO && <Text size="sm">Tanggal Bisa Diakses: <Text span fw={800}>{dayjs(selectedEvent.eventISO).format('D MMM YYYY')}</Text></Text>}
+                    {selectedEvent.time && <Text size="sm">Jam Bisa Diakses: <Text span fw={800}>{selectedEvent.time}</Text></Text>}
+                  </>
+                )}
+
+                {/* Done point: show only score and work timestamp */}
+                {selectedEvent.isDone && (
+                  <>
+                    {(selectedEvent.score !== undefined && selectedEvent.score !== null) && <Text size="sm">Nilai / Score: <Text span fw={800}>{selectedEvent.score}</Text></Text>}
+                    {selectedEvent.eventISO && <Text size="sm">Tanggal Pengerjaan: <Text span fw={800}>{dayjs(selectedEvent.eventISO).format('D MMM YYYY')}</Text></Text>}
+                    {selectedEvent.time && <Text size="sm">Jam Pengerjaan: <Text span fw={800}>{selectedEvent.time}</Text></Text>}
+                  </>
+                )}
+
+                {/* Deadline point: show only deadline date/time */}
+                {selectedEvent.isDeadline && (
+                  <>
+                    {selectedEvent.deadlineISO && <Text size="sm">Tanggal Deadline: <Text span fw={800}>{dayjs(selectedEvent.deadlineISO).format('D MMM YYYY')}</Text></Text>}
+                    {selectedEvent.deadlineISO && <Text size="sm">Jam Deadline: <Text span fw={800}>{dayjs(selectedEvent.deadlineISO).format('HH:mm')}</Text></Text>}
+                  </>
+                )}
+              </Stack>
+
+              <Button fullWidth radius="md" mt="md" onClick={() => { setSelectedEvent(null); setEventDetailModal(false); }}>Tutup</Button>
+            </Stack>
+          </Box>
+        )}
+      </Modal>
+
       <Modal
         opened={taskDetailModal}
         onClose={() => setTaskDetailModal(false)}
@@ -1441,13 +1545,51 @@ export default function MahasiswaDashboard() {
             <Stack gap="sm">
               <Text fw={800} size="md">{selectedTask.title}</Text>
               <Group gap="xs" align="center">
-                <Badge variant="light" color="teal" size="sm">Score: {selectedTask.score ?? 0}</Badge>
+                {ENABLE_SCORING && (
+                  <Badge variant="light" color="teal" size="sm">Score: {selectedTask.score ?? 0}</Badge>
+                )}
                 <Badge variant="light" color="green" size="sm">Status: {selectedTask.status ?? (selectedTask.submission ? "Selesai" : "Belum")}</Badge>
                 <Badge variant="light" color="blue" size="sm">Kelas: {selectedTask.class}</Badge>
               </Group>
-              {selectedTask.xp && (
+              {ENABLE_SCORING && selectedTask.xp && (
                 <Text size="sm">XP: {selectedTask.xp}</Text>
               )}
+
+              {/* Additional timestamps and metadata (sourced from API) */}
+              <Stack spacing={6} mt="sm">
+                
+
+                {selectedTask.type === 'quiz' && (
+                  <>
+                    <Text size="sm">Nilai: <Text span fw={800}>{selectedTask.score ?? selectedTask.nilai ?? ''}</Text></Text>
+                    <Text size="sm">Tanggal terakhir mengerjakan: <Text span fw={800}>{selectedTask.submissionISO ? dayjs(selectedTask.submissionISO).format('D MMM YYYY') : (selectedTask.submission ? dayjs(selectedTask.submission).format('D MMM YYYY') : '')}</Text></Text>
+                    <Text size="sm">Jam terakhir mengerjakan: <Text span fw={800}>{selectedTask.submissionISO ? dayjs(selectedTask.submissionISO).format('HH:mm') : (selectedTask.time ?? (selectedTask.submission ? dayjs(selectedTask.submission).format('HH:mm') : ''))}</Text></Text>
+                    <Text size="sm">Deadline quiz: <Text span fw={800}>{selectedTask.deadlineISO ? dayjs(selectedTask.deadlineISO).format('D MMM YYYY - HH:mm') : (selectedTask.deadline ?? '')}</Text></Text>
+                  </>
+                )}
+
+                {selectedTask.type === 'code' && (
+                  <>
+                    <Text size="sm">Nilai: <Text span fw={800}>{selectedTask.score ?? selectedTask.nilai ?? ''}</Text></Text>
+                    <Text size="sm">Tanggal terakhir mengerjakan: <Text span fw={800}>{selectedTask.submissionISO ? dayjs(selectedTask.submissionISO).format('D MMM YYYY') : (selectedTask.submission ? dayjs(selectedTask.submission).format('D MMM YYYY') : '')}</Text></Text>
+                    <Text size="sm">Jam terakhir mengerjakan: <Text span fw={800}>{selectedTask.submissionISO ? dayjs(selectedTask.submissionISO).format('HH:mm') : (selectedTask.time ?? (selectedTask.submission ? dayjs(selectedTask.submission).format('HH:mm') : ''))}</Text></Text>
+                    <Text size="sm">Deadline tugas coding: <Text span fw={800}>{selectedTask.deadlineISO ? dayjs(selectedTask.deadlineISO).format('D MMM YYYY - HH:mm') : (selectedTask.deadline ?? '')}</Text></Text>
+                  </>
+                )}
+
+                {selectedTask.type === 'read' && (
+                  <>
+                    <Text size="sm">Nilai: <Text span fw={800}>{selectedTask.score ?? selectedTask.nilai ?? ''}</Text></Text>
+                    {(selectedTask.lastAccessedISO || selectedTask.lastAccessed || selectedTask.lastActivityISO || selectedTask.lastActivity) && (
+                      <>
+                        <Text size="sm">Tanggal terakhir diakses: <Text span fw={800}>{selectedTask.lastAccessedISO ? dayjs(selectedTask.lastAccessedISO).format('D MMM YYYY') : (selectedTask.lastAccessed ? dayjs(selectedTask.lastAccessed).format('D MMM YYYY') : (selectedTask.lastActivityISO ? dayjs(selectedTask.lastActivityISO).format('D MMM YYYY') : (selectedTask.lastActivity ? dayjs(selectedTask.lastActivity).format('D MMM YYYY') : '')))}</Text></Text>
+                        <Text size="sm">Jam terakhir diakses: <Text span fw={800}>{selectedTask.lastAccessedISO ? dayjs(selectedTask.lastAccessedISO).format('HH:mm') : (selectedTask.lastAccessed ? dayjs(selectedTask.lastAccessed).format('HH:mm') : (selectedTask.lastActivityISO ? dayjs(selectedTask.lastActivityISO).format('HH:mm') : (selectedTask.lastActivity ? dayjs(selectedTask.lastActivity).format('HH:mm') : '')))}</Text></Text>
+                      </>
+                    )}
+                    <Text size="sm">Deadline materi: <Text span fw={800}>{selectedTask.deadlineISO ? dayjs(selectedTask.deadlineISO).format('D MMM YYYY - HH:mm') : (selectedTask.deadline ?? '')}</Text></Text>
+                  </>
+                )}
+              </Stack>
             </Stack>
           </Box>
         )}

@@ -6,6 +6,7 @@ import { Container, Title, Text, Flex, Center, Box, Modal, Button, Checkbox, Scr
 import { useDisclosure } from "@mantine/hooks";
 import { motion } from "framer-motion";
 import RegisterForm from "../RegisterForm";
+import { ENABLE_DOSEN_REGISTER } from "@/lib/featureFlags";
 import Link from "next/link";
 
 
@@ -404,7 +405,7 @@ export default function RegisterPage() {
                       Buat Akun Baru
                     </Title>
                     <Text c="gray.7" ta="center" size="10px" fw={700}>
-                      Daftar sebagai Dosen atau Mahasiswa
+                      {ENABLE_DOSEN_REGISTER ? "Daftar sebagai Dosen atau Mahasiswa" : "Daftar sebagai Mahasiswa"}
                     </Text>
                   </Stack>
 

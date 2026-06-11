@@ -9,6 +9,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { IconArrowBack, IconArrowLeft, IconArrowForward, IconCheck, IconDownload, IconFile, IconPlus, IconTerminal, IconX, IconLock, IconCalendar, IconExternalLink, IconBook, IconRobot, IconMoon, IconSun, IconSparkles, IconBrain, IconInfoCircle, IconCode, IconPlayerPlay, IconLink, IconMaximize, IconArrowBackUp, IconArrowForwardUp, IconBookmark, IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { XAPI_VERBS } from "@/lib/xapi-helpers";
+import { ENABLE_SCORING } from "@/lib/featureFlags";
 import { useWorkspaceEditorContext } from "./WorkspaceEditorProvider";
 import { CustomAILogo } from "./CustomAILogo";
 import { motion } from "framer-motion";
@@ -372,7 +373,7 @@ export function EditorPane() {
               )}
             </Group>
 
-            {isReadOnly && submission && (
+            {ENABLE_SCORING && isReadOnly && submission && (
               <Group gap="xs" style={{ display: 'none' }}>
                 {(submission.scoreCorrectness !== null || submission.scoreLogic !== null || submission.scoreStructure !== null) ? (
                   <Tooltip label={

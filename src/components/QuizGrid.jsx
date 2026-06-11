@@ -2,6 +2,7 @@
 import { Card, Title, Text, Group, Badge, Progress, Button, SimpleGrid, Box, Paper } from "@mantine/core";
 import { IconCheck, IconEye, IconPlayerPlay } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
+import { ENABLE_SCORING } from "@/lib/featureFlags";
 
 /* ====================== XAPI IMPORTS & SETUP (samakan dengan Navbar) ====================== */
 import { buildActorFromUser, baseStatement, activity, fetchTransport, sendWithQueue, XAPI_VERBS, localIsoWithOffset } from "@/lib/xapi-helpers"; // ⬅️ sesuaikan path
@@ -254,7 +255,7 @@ export default function QuizGrid({ quizzes = [], onStartQuiz, overlayReview = fa
               </Box>
 
               {/* Score box (non-overlay mode) */}
-              {!overlayReview && status === "completed" && typeof score === "number" && (
+              {ENABLE_SCORING && !overlayReview && status === "completed" && typeof score === "number" && (
                 <Paper withBorder p="sm" radius="md">
                   <Group justify="space-between">
                     <Text size="sm" c="dimmed">
@@ -271,13 +272,19 @@ export default function QuizGrid({ quizzes = [], onStartQuiz, overlayReview = fa
 
             <Box mt="auto">
               {status === "completed" ? (
-                overlayReview ? (
-                  <Button color="teal" fullWidth leftSection={<IconEye size={16} />} onClick={openOverlay}>
-                    Lihat Nilai
-                  </Button>
+                ENABLE_SCORING ? (
+                  overlayReview ? (
+                    <Button color="teal" fullWidth leftSection={<IconEye size={16} />} onClick={openOverlay}>
+                      Lihat Nilai
+                    </Button>
+                  ) : (
+                    <Button variant="outline" color="teal" fullWidth leftSection={<IconCheck size={16} />} onClick={handleReview}>
+                      Review Results
+                    </Button>
+                  )
                 ) : (
-                  <Button variant="outline" color="teal" fullWidth leftSection={<IconCheck size={16} />} onClick={handleReview}>
-                    Review Results
+                  <Button disabled variant="outline" color="teal" fullWidth leftSection={<IconCheck size={16} />}>
+                    Quiz Selesai
                   </Button>
                 )
               ) : (
@@ -287,7 +294,7 @@ export default function QuizGrid({ quizzes = [], onStartQuiz, overlayReview = fa
               )}
             </Box>
 
-            {overlayReview && status === "completed" && (
+            {ENABLE_SCORING && overlayReview && status === "completed" && (
               <Box
                 style={{
                   position: "absolute",

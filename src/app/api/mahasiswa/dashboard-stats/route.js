@@ -332,6 +332,28 @@ export async function GET() {
       };
     });
 
+    // Material deadlines mapping
+    const materialDeadlines = {
+      "Introduction to OOP": "2026-03-17T23:59:00+07:00",
+      "Class and Object": "2026-05-31T23:59:00+07:00",
+      "Encapsulation": "2026-05-31T23:59:00+07:00",
+      "Class Diagram": "2026-04-07T23:59:00+07:00",
+      "Inheritance": "2026-11-29T23:50:00+07:00",
+      "Abstract Class and Interface": "2026-11-29T23:50:00+07:00",
+      "GUI Programming": "2026-07-10T23:59:00+07:00"
+    };
+
+    // Quiz deadlines mapping (authoritative overrides)
+    const quizDeadlines = {
+      "Introduction to OOP": "2026-03-17T23:59:00+07:00",
+      "Class and Object": "2026-05-31T23:59:00+07:00",
+      "Encapsulation": "2026-05-31T23:59:00+07:00",
+      "Class Diagram": "2026-04-07T23:59:00+07:00",
+      "Inheritance": "2026-11-29T23:50:00+07:00",
+      "Abstract Class and Interface": "2026-11-29T23:50:00+07:00",
+      "GUI Programming": "2026-07-10T23:59:00+07:00"
+    };
+
     // 3. Build Completed / Uncompleted Tasks from real data
     const completedTasks = [];
     const uncompletedTasks = [];
@@ -385,19 +407,24 @@ export async function GET() {
             active: speedBonus,
             status: "Selesai",
             class: user.kelas,
-            submission: attempt.finished_at ? dayjs(attempt.finished_at).format("D MMM, HH:mm") : null,
-            lastActivity: attempt.finished_at ? dayjs(attempt.finished_at).format("D MMM, HH:mm") : null,
+            submission: attempt.finished_at ? dayjs(attempt.finished_at).format("D MMM YYYY, HH:mm") : null,
+            submissionISO: attempt.finished_at ? dayjs(attempt.finished_at).toISOString() : null,
+            lastActivity: attempt.finished_at ? dayjs(attempt.finished_at).format("D MMM YYYY, HH:mm") : null,
+            lastActivityISO: attempt.finished_at ? dayjs(attempt.finished_at).toISOString() : null,
+              // attach deadline (prefer authoritative quizDeadlines override)
+              deadline: (quizDeadlines[w.quiz.title] ?? schedule?.deadline) ? dayjs(quizDeadlines[w.quiz.title] ?? schedule.deadline).format("D MMM YYYY, HH:mm") : null,
+              deadlineISO: quizDeadlines[w.quiz.title] ? (quizDeadlines[w.quiz.title]) : (schedule?.deadline ? dayjs(schedule.deadline).toISOString() : null),
             xp: gamifRecord ? gamifRecord.total_xp_earned : Math.round((attempt.score ?? 0) * 0.5) + speedBonus,
           });
         } else {
-          const deadline = schedule?.deadline ?? null;
+          const chosenDeadline = quizDeadlines[w.quiz.title] ?? schedule?.deadline ?? null;
           uncompletedTasks.push({
             id: `quiz-${w.id}`,
             type: "quiz",
             title: w.quiz.title,
             week: weekNum,
             quizId: w.quiz.id, // Added for direct link
-            deadline: deadline ? dayjs(deadline).format("D MMM, HH:mm") : "Tidak ada batas",
+            deadline: chosenDeadline ? dayjs(chosenDeadline).format("D MMM YYYY, HH:mm") : null,
             status: "Belum Selesai",
             class: user.kelas,
           });
@@ -429,6 +456,14 @@ export async function GET() {
             speedBonus = 5;
           }
 
+          // determine latest submission time among submitted entries
+          let latestSubmissionTime = null;
+          for (const s of submitted) {
+            const t = s.submitted_at || s.created_at || s.updated_at;
+            if (!t) continue;
+            if (!latestSubmissionTime || new Date(t).getTime() > new Date(latestSubmissionTime).getTime()) latestSubmissionTime = t;
+          }
+
           completedTasks.push({
             id: `coding-${w.id}`,
             type: "code",
@@ -440,8 +475,13 @@ export async function GET() {
             active: speedBonus,
             status: "Selesai",
             class: user.kelas,
-            submission: null,
-            lastActivity: null,
+            submission: latestSubmissionTime ? dayjs(latestSubmissionTime).format("D MMM YYYY, HH:mm") : null,
+            submissionISO: latestSubmissionTime ? dayjs(latestSubmissionTime).toISOString() : null,
+            lastActivity: latestSubmissionTime ? dayjs(latestSubmissionTime).format("D MMM YYYY, HH:mm") : null,
+            lastActivityISO: latestSubmissionTime ? dayjs(latestSubmissionTime).toISOString() : null,
+            // Attached deadline for coding tasks (per request) — use local+07:00 offset so formatted local time shows 17 Mar 2026 23:59
+            deadline: dayjs("2026-03-17T23:59:00+07:00").format("D MMM YYYY, HH:mm"),
+            deadlineISO: "2026-03-17T23:59:00+07:00",
             xp: gamifRecord ? gamifRecord.total_xp_earned : Math.round((avgGrade * 10) * 0.5) + speedBonus,
           });
         } else {
@@ -451,7 +491,7 @@ export async function GET() {
             title: taskDef.title,
             week: weekNum,
             weekId: w.id, // Added for direct link
-            deadline: "Lihat halaman materi",
+            deadline: null,
             status: "Belum Selesai",
             class: user.kelas,
           });
@@ -462,6 +502,7 @@ export async function GET() {
       if (w.material) {
         const prog = matProgress.find(p => p.material_slug === w.material.slug);
         if (prog?.completed_at) {
+          const deadlineISO = materialDeadlines[w.material.title];
           completedTasks.push({
             id: `mat-${w.id}`,
             type: "read",
@@ -473,18 +514,23 @@ export async function GET() {
             active: 0,
             status: "Selesai",
             class: user.kelas,
-            deadline: "-",
-            submission: dayjs(prog.completed_at).format("D MMM, HH:mm"),
-            lastActivity: dayjs(prog.completed_at).format("D MMM, HH:mm")
+            deadline: deadlineISO ? dayjs(deadlineISO).format("D MMM YYYY - HH:mm") : null,
+            deadlineISO: deadlineISO || null,
+            submission: dayjs(prog.completed_at).format("D MMM YYYY, HH:mm"),
+            submissionISO: dayjs(prog.completed_at).toISOString(),
+            lastActivity: dayjs(prog.completed_at).format("D MMM YYYY, HH:mm"),
+            lastActivityISO: dayjs(prog.completed_at).toISOString()
           });
         } else {
+          const deadlineISO = materialDeadlines[w.material.title];
           uncompletedTasks.push({
             id: `mat-${w.id}`,
             type: "read",
             title: w.material.title,
             week: weekNum,
             slug: w.material.slug, // Added for direct link
-            deadline: "Pelajari sekarang",
+            deadline: deadlineISO ? dayjs(deadlineISO).format("D MMM YYYY - HH:mm") : null,
+            deadlineISO: deadlineISO || null,
             status: "Belum Selesai",
             class: user.kelas,
           });
@@ -507,13 +553,31 @@ export async function GET() {
       })
     ]);
 
-    const events = {};
+    // Build calendar events with deduplication by activity key (quiz:<id>, code:<taskDefId>, read:<slug>)
+    const eventsMap = {}; // iso -> Map(key -> event)
+
+    const putEvent = (iso, key, ev) => {
+      if (!eventsMap[iso]) eventsMap[iso] = new Map();
+      const existing = eventsMap[iso].get(key);
+      if (!existing) {
+        eventsMap[iso].set(key, ev);
+        return;
+      }
+      // Choose the most valid event: prefer completed/submission events over deadline-only
+      const existingScore = existing.isDone || existing.eventISO ? 2 : (existing.isDeadline ? 1 : 0);
+      const newScore = ev.isDone || ev.eventISO ? 2 : (ev.isDeadline ? 1 : 0);
+      if (newScore > existingScore) {
+        eventsMap[iso].set(key, ev);
+      } else if (newScore === existingScore) {
+        // Merge useful fields if missing in existing
+        const merged = { ...existing, ...ev };
+        eventsMap[iso].set(key, merged);
+      }
+    };
+
     schedules.forEach(s => {
       if (s.deadline && s.quiz) {
-        const d = new Date(s.deadline);
-        const dateKey = d.getDate();
-        if (!events[dateKey]) events[dateKey] = [];
-
+        const iso = dayjs(s.deadline).format('YYYY-MM-DD');
         const attempt = quizAttempts.find(a => a.quiz_id === s.quizId);
         const record = quizRecords.find(r => r.quiz_id === s.quizId);
         const isDone = attempt && ["SUBMITTED", "COMPLETED"].includes(attempt.status);
@@ -533,12 +597,12 @@ export async function GET() {
           else if (timeLeftRatio > 0) speedBonus = 2;
         }
 
-        const nilai = isDone ? (attempt.score ?? 0) : "Belum tersedia";
-        const score = isDone ? (record ? record.quiz_score : (attempt.score ?? 0)) : 0;
-        const xp = isDone ? (record ? record.total_xp_earned : Math.round((attempt.score ?? 0) * 0.5) + speedBonus) : 0;
-        const successRate = isDone ? `${attempt.score ?? 0}%` : null;
+        const isDoneLabel = isDone ? "Selesai" : "Belum dikerjakan";
+        const nilai = isDone ? (attempt.score ?? 0) : null;
+        const score = isDone ? (record ? record.quiz_score : (attempt.score ?? 0)) : null;
+        const xp = isDone ? (record ? record.total_xp_earned : Math.round((attempt.score ?? 0) * 0.5) + speedBonus) : null;
 
-        events[dateKey].push({
+        putEvent(iso, `quiz:${s.quizId}`, {
           type: 'quiz',
           label: s.quiz.title,
           isDeadline: true,
@@ -547,65 +611,197 @@ export async function GET() {
           nilai,
           score,
           xp,
-          status: isDone ? "Selesai" : "Belum dikerjakan",
-          successRate,
-          formattedDeadline: dayjs(s.deadline).format("D MMM YYYY - HH:mm")
+          status: isDoneLabel,
+          formattedDeadline: dayjs(s.deadline).format("D MMM YYYY - HH:mm"),
+          deadlineISO: dayjs(s.deadline).toISOString(),
         });
       }
     });
 
     submissionsForCal.forEach(s => {
       if (s.submitted_at && s.question?.taskDefinition) {
-        const d = new Date(s.submitted_at);
-        const dateKey = d.getDate();
-        if (!events[dateKey]) events[dateKey] = [];
-
+        const iso = dayjs(s.submitted_at).format('YYYY-MM-DD');
         const w = weeks.find(wk => wk.codingTaskDefinition?.id === s.question.taskDefinition.id);
         const gamifRecord = codingRecords.find(r => r.week_id === w?.id);
 
         const isDone = ["GRADED", "SUBMITTED"].includes(s.status);
         const statusText = isDone ? "Selesai" : "Sedang dikerjakan";
 
-        const nilai = s.grade !== null ? s.grade : "Belum tersedia";
-        const score = s.grade !== null ? (gamifRecord ? gamifRecord.total_score : s.grade * 10) : 0;
-        const xp = s.grade !== null ? (gamifRecord ? gamifRecord.total_xp_earned : Math.round(s.grade * 0.5) + (gamifRecord?.speed_bonus ?? 5)) : 0;
+        const nilai = s.grade !== null ? s.grade : null;
+        const score = s.grade !== null ? (gamifRecord ? gamifRecord.total_score : Math.round((s.grade || 0) * 10)) : null;
+        const xp = s.grade !== null ? (gamifRecord ? gamifRecord.total_xp_earned : Math.round((s.grade || 0) * 0.5) + (gamifRecord?.speed_bonus ?? 5)) : null;
         const successRate = s.score_correctness !== null ? `${Math.round(s.score_correctness * 100)}%` : null;
 
-        events[dateKey].push({
+        putEvent(iso, `code:${s.question.taskDefinition.id}`, {
           type: 'code',
           label: s.question.taskDefinition.title,
-          isDone: true,
+          isDone: isDone,
           time: dayjs(s.submitted_at).format("HH:mm"),
           nilai,
           score,
           xp,
           status: statusText,
           successRate,
-          formattedDeadline: "Lihat halaman materi"
+          formattedDeadline: null,
+          eventISO: dayjs(s.submitted_at).toISOString()
         });
       }
     });
 
     materialProgressForCal.forEach(m => {
       if (m.completed_at && m.material) {
-        const d = new Date(m.completed_at);
-        const dateKey = d.getDate();
-        if (!events[dateKey]) events[dateKey] = [];
-
-        events[dateKey].push({
+        const iso = dayjs(m.completed_at).format('YYYY-MM-DD');
+        putEvent(iso, `read:${m.material.slug}`, {
           type: 'read',
           label: m.material.title,
           isDone: true,
           time: dayjs(m.completed_at).format("HH:mm"),
-          nilai: "Selesai",
+          nilai: 'Selesai',
           score: 50,
           xp: 10,
-          status: "Selesai",
-          successRate: "100%",
-          formattedDeadline: "Pelajari sekarang"
+          status: 'Selesai',
+          successRate: '100%',
+          formattedDeadline: null,
+          eventISO: dayjs(m.completed_at).toISOString()
         });
       }
     });
+
+    // Material opening dates (mulai bisa diakses)
+    const materialOpeningDates = {
+      "Introduction to OOP": "2026-03-10T07:00:00+07:00",
+      "Class and Object": "2026-04-16T07:00:00+07:00",
+      "Encapsulation": "2026-04-17T07:30:00+07:00",
+      "Class Diagram": "2026-04-01T07:00:00+07:00",
+      "Inheritance": "2026-10-18T00:00:00+07:00",
+      "Abstract Class and Interface": "2026-10-25T07:00:00+07:00",
+      "GUI Programming": "2026-03-05T13:28:00+07:00"
+    };
+
+    weeks.forEach(w => {
+      if (w.material && materialOpeningDates[w.material.title]) {
+        const openingISO = materialOpeningDates[w.material.title];
+        const iso = dayjs(openingISO).format('YYYY-MM-DD');
+        putEvent(iso, `read-open:${w.material.slug}`, {
+          type: 'read',
+          label: w.material.title,
+          isOpening: true,
+          time: dayjs(openingISO).format("HH:mm"),
+          status: 'Bisa diakses',
+          eventISO: openingISO
+        });
+      }
+    });
+
+    // Quiz opening/deadline overrides (use provided authoritative dates)
+    const quizDates = {
+      "Introduction to OOP": { open: "2026-03-10T07:00:00+07:00", deadline: "2026-03-17T23:59:00+07:00" },
+      "Class and Object": { open: "2026-04-16T07:00:00+07:00", deadline: "2026-05-31T23:59:00+07:00" },
+      "Encapsulation": { open: "2026-04-17T07:30:00+07:00", deadline: "2026-05-31T23:59:00+07:00" },
+      "Class Diagram": { open: "2026-04-01T07:00:00+07:00", deadline: "2026-04-07T23:59:00+07:00" },
+      "Inheritance": { open: "2026-10-18T00:00:00+07:00", deadline: "2026-11-29T23:50:00+07:00" },
+      "Abstract Class and Interface": { open: "2026-10-25T07:00:00+07:00", deadline: "2026-11-29T23:50:00+07:00" },
+      "GUI Programming": { open: "2026-03-05T13:28:00+07:00", deadline: "2026-07-10T23:59:00+07:00" }
+    };
+
+    // Inject quiz opening and deadline events based on quiz title mapping (no dummy, user-provided authoritative dates)
+    weeks.forEach(w => {
+      if (w.quiz && quizDates[w.quiz.title]) {
+        const q = quizDates[w.quiz.title];
+        // Opening event
+        const openISO = q.open;
+        if (openISO) {
+          const iso = dayjs(openISO).format('YYYY-MM-DD');
+          putEvent(iso, `quiz-open:${w.quiz.id}`, {
+            type: 'quiz',
+            label: w.quiz.title,
+            isOpening: true,
+            time: dayjs(openISO).format('HH:mm'),
+            status: 'Bisa diakses',
+            eventISO: openISO
+          });
+        }
+
+        // Deadline event
+        const dlISO = q.deadline;
+        if (dlISO) {
+          const iso = dayjs(dlISO).format('YYYY-MM-DD');
+          // use same key as schedule-deadline events so deduplication prefers the most valid event
+          putEvent(iso, `quiz:${w.quiz.id}`, {
+            type: 'quiz',
+            label: w.quiz.title,
+            isDeadline: true,
+            time: dayjs(dlISO).format('HH:mm'),
+            formattedDeadline: dayjs(dlISO).format('D MMM YYYY - HH:mm'),
+            deadlineISO: dlISO,
+            eventISO: dlISO
+          });
+        }
+      }
+    });
+
+    // Convert eventsMap -> events (arrays)
+    // Enforce opening events (Titik 2) only for authoritative dates
+    Object.keys(eventsMap).forEach(iso => {
+      for (const [key, ev] of Array.from(eventsMap[iso].entries())) {
+        if (!ev || !ev.isOpening) continue;
+        // For material openings, compare against materialOpeningDates by title
+        if (ev.type === 'read') {
+          const expected = materialOpeningDates?.[ev.label];
+          if (!expected || dayjs(expected).format('YYYY-MM-DD') !== iso) {
+            eventsMap[iso].delete(key);
+          }
+        }
+        // For quiz openings, compare against quizDates mapping
+        else if (ev.type === 'quiz') {
+          const q = quizDates?.[ev.label];
+          const expected = q?.open;
+          if (!expected || dayjs(expected).format('YYYY-MM-DD') !== iso) {
+            eventsMap[iso].delete(key);
+          }
+        }
+      }
+    });
+    const events = {};
+    Object.keys(eventsMap).forEach(iso => {
+      events[iso] = Array.from(eventsMap[iso].values());
+    });
+
+    // --- Tambahkan informasi firstOpened & lastAccessed untuk material dari tabel xapi_statements ---
+    try {
+      const matSlugs = materialProgressForCal.map(m => m.material?.slug).filter(Boolean);
+      if (matSlugs.length > 0) {
+        const xapiRows = await prisma.xapiStatement.findMany({
+          where: { user_id: userId, object_id: { in: matSlugs } },
+          orderBy: { timestamp: 'asc' }
+        });
+
+        // Map slug -> { firstOpened, lastAccessed }
+        const matMap = new Map();
+        xapiRows.forEach(r => {
+          const slug = r.object_id;
+          const existing = matMap.get(slug) || { firstOpened: null, lastAccessed: null };
+          const ts = r.timestamp;
+          if (!existing.firstOpened) existing.firstOpened = ts;
+          existing.lastAccessed = ts;
+          matMap.set(slug, existing);
+        });
+
+        // Attach to completedTasks entries for materials
+        for (const ct of completedTasks) {
+          if (ct.type === 'read' && ct.slug && matMap.has(ct.slug)) {
+            const info = matMap.get(ct.slug);
+            ct.firstOpenedISO = info.firstOpened || null;
+            ct.lastAccessedISO = info.lastAccessed || null;
+            ct.firstOpened = info.firstOpened ? dayjs(info.firstOpened).format('D MMM YYYY, HH:mm') : null;
+            ct.lastAccessed = info.lastAccessed ? dayjs(info.lastAccessed).format('D MMM YYYY, HH:mm') : ct.lastActivity || null;
+            ct.completedAtISO = ct.submissionISO || (ct.submission ? dayjs(ct.submission, 'D MMM YYYY, HH:mm').toISOString() : null);
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('Failed to fetch xapi statements for materials', e?.message || e);
+    }
 
     const secret = process.env.SUPABASE_SERVICE_ROLE_KEY || "sekti-calendar-secret-key-2026";
     const signature = crypto.createHmac("sha256", secret).update(userId).digest("hex");

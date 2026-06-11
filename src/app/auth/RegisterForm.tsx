@@ -9,6 +9,8 @@ import { useXapiTracking } from "@/hooks/useXapiTracking";
 import { createBrowserClient } from "@supabase/ssr";
 import { IconCheck, IconX } from "@tabler/icons-react";
 
+import { ENABLE_DOSEN_REGISTER } from "@/lib/featureFlags";
+
 export default function RegisterForm({ agreed, open }) {
   const router = useRouter();
   const [error, setError] = useState(null);
@@ -23,6 +25,17 @@ export default function RegisterForm({ agreed, open }) {
 
   const { trackUserRegistered, trackRegistrationFailure, trackInteraction, trackInputChange } = useXapiTracking();
   const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+
+  const InlineLabel = ({ children, show = false }: any) => (
+    <Flex align="center" gap={6} component="span">
+      <Text fw={700} size="xs" c="dark.8" component="span">{children}</Text>
+      {show && (
+        <Text component="span" c="red.6" fw={800} size="xs" style={{ lineHeight: 1 }}>
+          &nbsp;*
+        </Text>
+      )}
+    </Flex>
+  );
 
   const currentPageUrl = typeof window !== "undefined" ? window.location.href : "";
 
@@ -202,16 +215,14 @@ export default function RegisterForm({ agreed, open }) {
             <Stepper.Step label={<Text fw={700} c="dark.7" size="xs">Akun</Text>}>
               <Stack gap={8}>
                 <TextInput
-                  required
-                  label={<Text fw={700} size="xs" c="dark.8">Nama Lengkap</Text>}
+                  label={<InlineLabel show>Nama Lengkap</InlineLabel>}
                   placeholder="Masukkan nama lengkap"
                   size="sm"
                   {...form.getInputProps("name")}
                   onBlur={(e) => trackInputChange("register-form#name-input", "Nama Lengkap", e.currentTarget.value, currentPageUrl)}
                 />
                 <TextInput
-                  required
-                  label={<Text fw={700} size="xs" c="dark.8">Email</Text>}
+                  label={<InlineLabel show>Email</InlineLabel>}
                   placeholder="your@email.com"
                   type="email"
                   size="sm"
@@ -219,8 +230,7 @@ export default function RegisterForm({ agreed, open }) {
                   onBlur={(e) => trackInputChange("register-form#email-input", "Email", e.currentTarget.value, currentPageUrl)}
                 />
                 <PasswordInput
-                  required
-                  label={<Text fw={700} size="xs" c="dark.8">Password</Text>}
+                  label={<InlineLabel show>Password</InlineLabel>}
                   placeholder="Minimal 6 karakter"
                   size="sm"
                   visible={passwordVisible}
@@ -235,8 +245,7 @@ export default function RegisterForm({ agreed, open }) {
                 {/* ── Kode Invitation dengan validasi real-time ── */}
                 <Box>
                   <TextInput
-                    required
-                    label={<Text fw={700} size="xs" c="dark.8">Kode Invitation</Text>}
+                    label={<InlineLabel show>Kode Invitation</InlineLabel>}
                     placeholder="Contoh: SEKTI-IT-2025"
                     size="sm"
                     rightSection={
@@ -311,8 +320,7 @@ export default function RegisterForm({ agreed, open }) {
 
                 {/* ── Role Selector ── */}
                 <Radio.Group
-                  label={<Text fw={700} size="xs" c="dark.8">Role</Text>}
-                  required
+                  label={<InlineLabel show>Role</InlineLabel>}
                   {...roleProps}
                   onChange={(value) => {
                     roleProps.onChange(value);
@@ -345,30 +353,32 @@ export default function RegisterForm({ agreed, open }) {
                       </Group>
                     </Paper>
 
-                    <Paper
-                      p={8}
-                      radius="md"
-                      style={{
-                        cursor: "pointer",
-                        backgroundColor: form.values.role === "dosen" ? "#ecfdf5" : "#ffffff",
-                        border: `2px solid ${form.values.role === "dosen" ? "#10b981" : "#f1f5f9"}`,
-                        transform: form.values.role === "dosen" ? "translateY(-2px)" : "none",
-                        boxShadow: form.values.role === "dosen" ? "0 8px 20px rgba(16, 185, 129, 0.15)" : "0 2px 8px rgba(0,0,0,0.02)",
-                        transition: "all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)",
-                      }}
-                      onClick={() => {
-                        form.setFieldValue("role", "dosen");
-                        trackInputChange("register-form#role-radio", "Pilihan Role", "dosen", currentPageUrl);
-                      }}
-                    >
-                      <Group wrap="nowrap" gap="xs">
-                        <Radio value="dosen" color="teal.6" style={{ display: "none" }} />
-                        <Flex align="center" justify="center" w={28} h={28} style={{ borderRadius: "8px", background: form.values.role === "dosen" ? "#d1fae5" : "#f8fafc", transition: "all 0.3s ease" }}>
-                          <Text size="md">🧑‍🏫</Text>
-                        </Flex>
-                        <Text fw={700} size="xs" c={form.values.role === "dosen" ? "teal.8" : "dark.8"}>Dosen</Text>
-                      </Group>
-                    </Paper>
+                    {ENABLE_DOSEN_REGISTER && (
+                      <Paper
+                        p={8}
+                        radius="md"
+                        style={{
+                          cursor: "pointer",
+                          backgroundColor: form.values.role === "dosen" ? "#ecfdf5" : "#ffffff",
+                          border: `2px solid ${form.values.role === "dosen" ? "#10b981" : "#f1f5f9"}`,
+                          transform: form.values.role === "dosen" ? "translateY(-2px)" : "none",
+                          boxShadow: form.values.role === "dosen" ? "0 8px 20px rgba(16, 185, 129, 0.15)" : "0 2px 8px rgba(0,0,0,0.02)",
+                          transition: "all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)",
+                        }}
+                        onClick={() => {
+                          form.setFieldValue("role", "dosen");
+                          trackInputChange("register-form#role-radio", "Pilihan Role", "dosen", currentPageUrl);
+                        }}
+                      >
+                        <Group wrap="nowrap" gap="xs">
+                          <Radio value="dosen" color="teal.6" style={{ display: "none" }} />
+                          <Flex align="center" justify="center" w={28} h={28} style={{ borderRadius: "8px", background: form.values.role === "dosen" ? "#d1fae5" : "#f8fafc", transition: "all 0.3s ease" }}>
+                            <Text size="md">🧑‍🏫</Text>
+                          </Flex>
+                          <Text fw={700} size="xs" c={form.values.role === "dosen" ? "teal.8" : "dark.8"}>Dosen</Text>
+                        </Group>
+                      </Paper>
+                    )}
                   </Group>
                 </Radio.Group>
 
@@ -385,24 +395,21 @@ export default function RegisterForm({ agreed, open }) {
                   {form.values.role === "mahasiswa" ? (
                     <>
                       <TextInput
-                        required
-                        label={<Text fw={700} size="xs" c="dark.8">NIM</Text>}
+                        label={<InlineLabel show>NIM</InlineLabel>}
                         placeholder="Contoh: 2218065"
                         size="xs"
                         {...form.getInputProps("nim")}
                         onBlur={(e) => trackInputChange("register-form#nim-input", "NIM", e.currentTarget.value, currentPageUrl)}
                       />
                       <TextInput
-                        required
-                        label={<Text fw={700} size="xs" c="dark.8">Jurusan</Text>}
+                        label={<InlineLabel show>Jurusan</InlineLabel>}
                         placeholder="Contoh: Informatika"
                         size="xs"
                         {...form.getInputProps("major")}
                         onBlur={(e) => trackInputChange("register-form#major-input", "Jurusan", e.currentTarget.value, currentPageUrl)}
                       />
                       <NumberInput
-                        required
-                        label={<Text fw={700} size="xs" c="dark.8">Semester</Text>}
+                        label={<InlineLabel show>Semester</InlineLabel>}
                         placeholder="Contoh: 3"
                         min={1}
                         max={14}
@@ -411,16 +418,14 @@ export default function RegisterForm({ agreed, open }) {
                         onBlur={(e) => trackInputChange("register-form#semester-input", "Semester", e.currentTarget.value.toString(), currentPageUrl)}
                       />
                       <TextInput
-                        required
-                        label={<Text fw={700} size="xs" c="dark.8">Fakultas</Text>}
+                        label={<InlineLabel show>Fakultas</InlineLabel>}
                         placeholder="Contoh: Fakultas Teknik"
                         size="xs"
                         {...form.getInputProps("faculty")}
                         onBlur={(e) => trackInputChange("register-form#faculty-input", "Fakultas", e.currentTarget.value, currentPageUrl)}
                       />
                       <TextInput
-                        required
-                        label={<Text fw={700} size="xs" c="dark.8">No. Telepon</Text>}
+                        label={<InlineLabel show>No. Telepon</InlineLabel>}
                         placeholder="08xxxxxxxxxx"
                         size="xs"
                         {...form.getInputProps("phone")}
@@ -430,32 +435,28 @@ export default function RegisterForm({ agreed, open }) {
                   ) : (
                     <>
                       <TextInput
-                        required
-                        label={<Text fw={700} size="xs" c="dark.8">NIDN</Text>}
+                        label={<InlineLabel show>NIDN</InlineLabel>}
                         placeholder="Contoh: 0123456789"
                         size="xs"
                         {...form.getInputProps("nidn")}
                         onBlur={(e) => trackInputChange("register-form#nidn-input", "NIDN", e.currentTarget.value, currentPageUrl)}
                       />
                       <TextInput
-                        required
-                        label={<Text fw={700} size="xs" c="dark.8">Jabatan</Text>}
+                        label={<InlineLabel show>Jabatan</InlineLabel>}
                         placeholder="Contoh: Lektor"
                         size="xs"
                         {...form.getInputProps("jabatan")}
                         onBlur={(e) => trackInputChange("register-form#jabatan-input", "Jabatan", e.currentTarget.value, currentPageUrl)}
                       />
                       <TextInput
-                        required
-                        label={<Text fw={700} size="xs" c="dark.8">Departemen</Text>}
+                        label={<InlineLabel show>Departemen</InlineLabel>}
                         placeholder="Contoh: Informatika"
                         size="xs"
                         {...form.getInputProps("departemen")}
                         onBlur={(e) => trackInputChange("register-form#departemen-input", "Departemen", e.currentTarget.value, currentPageUrl)}
                       />
                       <TextInput
-                        required
-                        label={<Text fw={700} size="xs" c="dark.8">No. Telepon</Text>}
+                        label={<InlineLabel show>No. Telepon</InlineLabel>}
                         placeholder="08xxxxxxxxxx"
                         size="xs"
                         {...form.getInputProps("phone")}
