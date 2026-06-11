@@ -49,8 +49,9 @@ function CardThumbnail({ type }) {
   );
 }
 
-function DeadlineBadge({ deadline }) {
+function DeadlineBadge({ deadline, isCompleted }) {
   if (!deadline) return null;
+  if (isCompleted) return <Badge color="teal" size="sm" radius="xl" variant="light" mt={6} style={{ fontWeight: 800 }}>Selesai</Badge>;
   const now = new Date();
   const d = new Date(deadline);
   const diffHours = Math.round((d - now) / (1000 * 60 * 60));
@@ -63,8 +64,9 @@ function DeadlineBadge({ deadline }) {
   return <Badge color={color} size="sm" radius="xl" variant="light" mt={6} style={{ fontWeight: 800 }}>{label}</Badge>;
 }
 
-function StatusBadge({ pct, customColor = "teal" }) {
+function StatusBadge({ pct, customColor = "teal", isLate = false }) {
   if (pct >= 100) return <Badge color={customColor} size="xs" radius="xl" variant="light" style={{ fontWeight: 600 }}>Completed</Badge>;
+  if (isLate && pct < 100) return <Badge color="red" size="xs" radius="xl" variant="light" style={{ fontWeight: 600 }}>Not Completed</Badge>;
   if (pct > 0) return <Badge color="blue" size="xs" radius="xl" variant="light" style={{ fontWeight: 600 }}>In Progress</Badge>;
   return null;
 }
@@ -223,6 +225,9 @@ export default function WeekPage() {
   const deadlineDate = quizSchedule.deadline ? new Date(quizSchedule.deadline) : null;
   const isBeforeStart = Boolean(startTime && now < startTime);
   const isAfterEnd = Boolean(deadlineDate && now > deadlineDate);
+
+  const codingTaskDeadlineDate = codingTaskDeadline ? new Date(codingTaskDeadline) : null;
+  const isCodingTaskLate = Boolean(codingTaskDeadlineDate && now > codingTaskDeadlineDate);
 
   let quizBtnText = "Kerjakan Quiz", quizBtnDisabled = false;
   if (isAfterEnd) { quizBtnText = "Kuis Sudah Ditutup"; quizBtnDisabled = true; }
@@ -383,21 +388,22 @@ export default function WeekPage() {
             <Group justify="space-between" mb={4} align="center">
               <Group gap="xs">
                 <Text fw={900} size="sm" style={{ color: "#2b2f3a" }}>Coding Task Week</Text>
-                {codingTaskCompleted && (
+                {codingTaskPct > 0 && (
                   <Box style={{ background: "linear-gradient(135deg, #e7f5ff 0%, #d0ebff 100%)", border: "1px solid #228be6", borderRadius: 10, padding: "2px 8px", display: "flex", alignItems: "center", gap: 4 }}>
                     <IconAward size={13} color="#228be6" />
-                    <Text size="xs" c="blue.7" fw={900}>{codingTaskPct}/100</Text>
+                    <Text size="xs" c="blue.7" fw={900}>
+                      {Math.round((codingTaskPct / 100) * 10)}/10
+                    </Text>
                   </Box>
                 )}
               </Group>
-              <StatusBadge pct={codingTaskPct} customColor="blue" />
+              <StatusBadge pct={codingTaskPct} customColor="blue" isLate={isCodingTaskLate} />
             </Group>
             <Text size="xs" c="gray.6" mb="xs" lineClamp={2} style={{ flex: 1, lineHeight: 1.4 }}>Melatih kemampuan untuk menerapkan {intro.title} dalam Object Oriented Programming</Text>
             <Group gap="xs" wrap="wrap" mb={4}>
-              <Group gap={4}><IconClock size={12} color="gray" /><Text size="xs" c="gray.6" fw={700}>30 min</Text></Group>
               {codingTaskDeadline && (<Group gap={4}><IconCalendar size={12} color="gray" /><Text size="xs" c="gray.6" fw={700}>Deadline {fmt(codingTaskDeadline)}</Text></Group>)}
             </Group>
-            <DeadlineBadge deadline={codingTaskDeadline} />
+            <DeadlineBadge deadline={codingTaskDeadline} isCompleted={codingTaskCompleted} />
             <Group justify="space-between" align="center" mt={8} mb={6}>
               <Text size="xs" fw={700} c="gray.7">{codingTaskStatus === "completed" ? "Completed" : "In Progress"}</Text>
               <Text size="xs" fw={800} c="blue.7">{codingTaskPct}%</Text>
@@ -423,14 +429,14 @@ export default function WeekPage() {
                   </Box>
                 )}
               </Group>
-              <StatusBadge pct={quiz.status === "completed" ? 100 : 0} />
+              <StatusBadge pct={quiz.status === "completed" ? 100 : 0} isLate={isAfterEnd} />
             </Group>
             <Text size="xs" c="gray.6" mb="xs" lineClamp={2} style={{ flex: 1, lineHeight: 1.4 }}>Mengukur pemahaman konsep dasar {intro.title} dan Object Oriented Programming</Text>
             <Group gap="xs" wrap="wrap" mb={4}>
               <Group gap={4}><IconClock size={12} color="gray" /><Text size="xs" c="gray.6" fw={700}>{quizMeta.timeLimit > 0 ? `${Math.ceil(quizMeta.timeLimit / 60)} min` : "10 min"}</Text></Group>
               {quizSchedule.deadline && (<Group gap={4}><IconCalendar size={12} color="gray" /><Text size="xs" c="gray.6" fw={700}>Deadline {fmt(quizSchedule.deadline)}</Text></Group>)}
             </Group>
-            <DeadlineBadge deadline={quizSchedule.deadline} />
+            <DeadlineBadge deadline={quizSchedule.deadline} isCompleted={quiz.status === "completed"} />
             <Group justify="space-between" align="center" mt={8} mb={6}>
               <Text size="xs" fw={700} c="gray.7">{quiz.status === "completed" ? "Completed" : "In Progress"}</Text>
               <Text size="xs" fw={800} c={quiz.status === "completed" ? "teal.7" : "gray.7"}>{quiz.status === "completed" ? 100 : 0}%</Text>

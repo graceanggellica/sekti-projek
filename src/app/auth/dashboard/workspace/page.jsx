@@ -378,7 +378,7 @@ export default function WorkspaceDashboard() {
                             radius="md"
                             style={{ fontWeight: 700, padding: '4px 10px' }}
                           >
-                            {completionPct}% Selesai
+                            {weekTitle === "Lainnya" ? "Latihan Mandiri" : completionPct === 100 ? "✓ Selesai" : `${completionPct}% Selesai`}
                           </Badge>
                         </Group>
 
@@ -392,12 +392,12 @@ export default function WorkspaceDashboard() {
                         </Box>
                       </Stack>
 
+                      {weekTitle !== "Lainnya" && (
                       <Box mt="xl">
                         <Group justify="space-between" mb={6}>
                           <Text size="xs" fw={700} c="dimmed">PROGRESS PENGERJAAN</Text>
                           <Text size="xs" fw={800} c="blue">{completedCount} / 10 Soal</Text>
                         </Group>
-
                         <Box style={{ height: 8, width: '100%', backgroundColor: 'rgba(255, 255, 255, 0.7)', borderRadius: 999, overflow: 'hidden' }}>
                           <Box
                             style={{
@@ -409,12 +409,19 @@ export default function WorkspaceDashboard() {
                             }}
                           />
                         </Box>
-
                         <Group justify="flex-end" mt="md" gap={4}>
                           <Text size="xs" fw={700} c="blue">Lihat Detail</Text>
                           <IconExternalLink size={14} color="#228be6" />
                         </Group>
                       </Box>
+                    )}
+
+                    {weekTitle === "Lainnya" && (
+                      <Group justify="flex-end" mt="md" gap={4}>
+                        <Text size="xs" fw={700} c="blue">Lihat Detail</Text>
+                        <IconExternalLink size={14} color="#228be6" />
+                      </Group>
+                    )}
                     </Card>
                   );
                 })}
@@ -451,10 +458,12 @@ export default function WorkspaceDashboard() {
                   </Stack>
                 </Group>
 
-                <Card withBorder radius="md" p="xs" style={{ minWidth: 120, textAlign: 'center', backgroundColor: '#f8fafc' }}>
-                  <Text size="xs" c="dimmed" fw={700}>SELESAI</Text>
-                  <Text size="lg" fw={900} c="green">{selectedWeekCompletedCount} / 10</Text>
-                </Card>
+                {selectedWeek !== "Lainnya" && (
+                  <Card withBorder radius="md" p="xs" style={{ minWidth: 120, textAlign: 'center', backgroundColor: '#f8fafc' }}>
+                    <Text size="xs" c="dimmed" fw={700}>SELESAI</Text>
+                    <Text size="lg" fw={900} c="green">{selectedWeekCompletedCount} / 10</Text>
+                  </Card>
+                )}
               </Group>
             </Stack>
 

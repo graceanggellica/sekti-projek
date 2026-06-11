@@ -38,7 +38,8 @@ import {
   IconTrendingDown,
   IconMinus,
   IconCamera,
-  IconCalendar
+  IconCalendar,
+  IconLock
 } from "@tabler/icons-react";
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { useUser } from "@/hooks/useUser";
@@ -316,6 +317,7 @@ export default function MahasiswaProfileInfoPage() {
                     color="teal.5" 
                     withBorder 
                     label={<IconCamera size={14} />}
+                    disabled
                   >
                     <Avatar
                       src={data.avatarDataUrl}

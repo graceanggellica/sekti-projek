@@ -205,12 +205,7 @@ export function EditorPane() {
               marker.endColumn
             ),
             contents: [
-              { value: `💡 **Saran AI:**\n\n${explanationText}` },
-              {
-                // Use single stringify + encodeURIComponent and wrap URL in <> to ensure markdown parses correctly
-                value: `\n\n---\n\n[✨ **Terapkan Perbaikan AI**](<command:lms.applyFix?${encodeURIComponent(JSON.stringify(marker))}>)`,
-                isTrusted: true
-              }
+              { value: `💡 **Saran AI:**\n\n${explanationText}` }
             ]
           };
         } catch {
@@ -446,55 +441,51 @@ export function EditorPane() {
               </Tooltip>
             )}
 
-            <Tooltip label={aiPanelOpen ? "Tutup AI Assistant" : "Buka AI Assistant"} position="bottom" withArrow>
-              <Box
-                component="button"
-                onClick={() => setAiPanelOpen(!aiPanelOpen)}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "7px",
-                  background: aiPanelOpen
-                    ? "linear-gradient(135deg, #7c3aed 0%, #6366f1 100%)"
-                    : (isDark ? "#25262b" : "#f1f5f9"),
-                  border: aiPanelOpen
-                    ? "none"
-                    : (isDark ? "1px solid #373A40" : "1px solid #e2e8f0"),
-                  borderRadius: "20px",
-                  padding: "5px 11px 5px 7px",
-                  cursor: "pointer",
-                  boxShadow: aiPanelOpen ? "0 2px 10px rgba(124, 58, 237, 0.4)" : "none",
-                  transition: "all 0.25s ease",
-                }}
-                onMouseEnter={(e) => { e.currentTarget.style.opacity = "0.88"; }}
-                onMouseLeave={(e) => { e.currentTarget.style.opacity = "1"; }}
-              >
-                <Box style={{
-                  width: 22,
-                  height: 22,
-                  borderRadius: "50%",
-                  background: aiPanelOpen ? "rgba(255,255,255,0.2)" : "linear-gradient(135deg, #7c3aed 0%, #6366f1 100%)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  flexShrink: 0,
-                }}>
-                  <CustomAILogo size={13} isDark={aiPanelOpen ? false : isDark} />
+            <Group gap={10} align="center">
+              {!aiPanelOpen && (
+                <Box
+                  onClick={() => setAiPanelOpen(true)}
+                  style={{ 
+                    display: "flex", 
+                    alignItems: "center", 
+                    justifyContent: "center",
+                    width: 34,
+                    height: 34,
+                    background: isDark ? "rgba(32, 201, 151, 0.1)" : "rgba(240, 253, 244, 0.6)",
+                    border: isDark ? "1px solid rgba(32, 201, 151, 0.2)" : "1px solid rgba(16, 185, 129, 0.3)",
+                    borderRadius: "10px",
+                    cursor: "pointer",
+                    transition: "all 0.2s ease",
+                    boxShadow: "0 2px 4px rgba(0,0,0,0.02)"
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = "scale(1.08)";
+                    e.currentTarget.style.borderColor = "#10b981";
+                    e.currentTarget.style.backgroundColor = isDark ? "rgba(32, 201, 151, 0.2)" : "#f0fdf4";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = "scale(1)";
+                    e.currentTarget.style.borderColor = isDark ? "rgba(32, 201, 151, 0.2)" : "rgba(16, 185, 129, 0.3)";
+                    e.currentTarget.style.backgroundColor = isDark ? "rgba(32, 201, 151, 0.1)" : "rgba(240, 253, 244, 0.6)";
+                  }}
+                >
+                  <Text 
+                    fw={800} 
+                    variant="gradient"
+                    gradient={{ from: '#3b82f6', to: '#10b981', deg: 135 }}
+                    style={{ 
+                      userSelect: 'none', 
+                      lineHeight: 1, 
+                      fontSize: '22px', 
+                      fontFamily: 'monospace'
+                    }}
+                  >
+                    &gt;
+                  </Text>
                 </Box>
-                <span style={{
-                  fontSize: "12px",
-                  fontWeight: 700,
-                  color: aiPanelOpen ? "white" : (isDark ? "#a78bfa" : "#6d28d9"),
-                  letterSpacing: "0.02em",
-                }}>AI</span>
-                {aiPanelOpen
-                  ? <IconChevronRight size={13} color="rgba(255,255,255,0.8)" stroke={2.5} />
-                  : <IconChevronLeft size={13} color={isDark ? "#a78bfa" : "#7c3aed"} stroke={2.5} />
-                }
-              </Box>
-            </Tooltip>
+              )}
+            </Group>
           </Group>
-
         </Group>
 
         <Box px="md" py="sm" style={{ borderBottom: `1px solid ${isDark ? '#373A40' : '#e9ecef'}`, background: isDark ? "#1A1B1E" : "#f8fafc" }}>
