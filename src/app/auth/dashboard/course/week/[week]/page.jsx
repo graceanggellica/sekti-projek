@@ -90,6 +90,7 @@ export default function WeekPage() {
   const [codingTaskCompleted, setCodingTaskCompleted] = useState(false);
   const [codingTaskStatus, setCodingTaskStatus] = useState("available");
   const [codingTaskDeadline, setCodingTaskDeadline] = useState(null);
+  const [codingTaskStartTime, setCodingTaskStartTime] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [showScore, setShowScore] = useState(false);
   const [quizHistory, setQuizHistory] = useState([]);
@@ -228,6 +229,8 @@ export default function WeekPage() {
 
   const codingTaskDeadlineDate = codingTaskDeadline ? new Date(codingTaskDeadline) : null;
   const isCodingTaskLate = Boolean(codingTaskDeadlineDate && now > codingTaskDeadlineDate);
+  const codingTaskStartTimeDate = codingTaskStartTime ? new Date(codingTaskStartTime) : null;
+  const isCodingTaskBeforeStart = Boolean(codingTaskStartTimeDate && now < codingTaskStartTimeDate);
 
   let quizBtnText = "Kerjakan Quiz", quizBtnDisabled = false;
   if (isAfterEnd) { quizBtnText = "Kuis Sudah Ditutup"; quizBtnDisabled = true; }
@@ -258,9 +261,13 @@ export default function WeekPage() {
         setIntro({ title: weekData.title || "", description: weekData.description || "", slug: weekData.material?.slug || "", videoUrl: weekData.video?.url || "", videoId: weekData.video?.id || "" });
         setQuizMeta(p => ({ ...p, id: weekData.quiz_id || weekData.quiz?.id || "" }));
         setQuizSchedule({ startTime: weekData.quizSchedule?.startTime ?? null, deadline: weekData.quizSchedule?.deadline ?? null });
-        setCodingTaskDeadline(weekData.coding_task?.deadline ?? null);
 
         const agg = json?.aggregates || {};
+
+        setCodingTaskDeadline(agg.codingTask?.deadline ?? null);
+        setCodingTaskStartTime(agg.codingTask?.startTime ?? null);
+
+
 
         const mp = agg.materialProgress;
         if (mp) {
@@ -302,8 +309,23 @@ export default function WeekPage() {
     return () => { cancelled = true; };
   }, [weekId]);
 
-  const codingDisabled = isBeforeStart;
-  const codingBtnText = codingTaskCompleted ? "Lihat Detail Jawaban" : isBeforeStart ? `Dibuka ${fmt(startTime)}` : "Kerjakan Coding Task";
+  const codingDisabled = isCodingTaskBeforeStart || (isCodingTaskLate && !codingTaskCompleted);
+  const codingBtnText = codingTaskCompleted
+    ? "Lihat Detail Jawaban"
+    : isCodingTaskBeforeStart
+      ? `Dibuka ${fmt(codingTaskStartTimeDate)}`
+      : (isCodingTaskLate && !codingTaskCompleted)
+        ? "Deadline Telah Berakhir"
+        : "Kerjakan Coding Task";
+
+  // Warna tombol coding task
+  const codingBtnColor = codingTaskCompleted
+    ? "teal"
+    : (isCodingTaskLate && !codingTaskCompleted)
+      ? "gray"
+      : codingDisabled
+        ? "gray"
+        : "red";
 
   return (
     <Container size="xl" py="xs" pt={0}>
@@ -404,13 +426,19 @@ export default function WeekPage() {
               {codingTaskDeadline && (<Group gap={4}><IconCalendar size={12} color="gray" /><Text size="xs" c="gray.6" fw={700}>Deadline {fmt(codingTaskDeadline)}</Text></Group>)}
             </Group>
             <DeadlineBadge deadline={codingTaskDeadline} isCompleted={codingTaskCompleted} />
+            {/* Badge Terlambat — muncul jika deadline lewat & belum dikerjakan */}
+            {isCodingTaskLate && !codingTaskCompleted && (
+              <Badge color="red" size="sm" radius="xl" variant="light" mt={4} style={{ fontWeight: 800 }}>
+                Terlambat
+              </Badge>
+            )}
             <Group justify="space-between" align="center" mt={8} mb={6}>
               <Text size="xs" fw={700} c="gray.7">{codingTaskStatus === "completed" ? "Completed" : "In Progress"}</Text>
               <Text size="xs" fw={800} c="blue.7">{codingTaskPct}%</Text>
             </Group>
             <Progress value={codingTaskPct} size="md" color="blue" radius="xl" mb="md" style={{ height: 8, background: "#f1f3f5" }} />
             <Box mt="auto">
-              <Button component={codingDisabled ? "button" : Link} href={codingDisabled ? undefined : `/auth/dashboard/course/week/${weekId}/task`} size="xs" radius="xl" color={codingTaskCompleted ? "teal" : "red"} variant="outline" leftSection={<IconCode size={14} />} fullWidth disabled={codingDisabled} onClick={() => { if (!codingDisabled) track(`week-page#coding-btn-${weekId}`, `Buka Coding Task: ${intro.title}`); }} style={{ fontWeight: 800, transition: "all 0.2s ease", borderWidth: 2 }} onMouseEnter={(e) => e.currentTarget.style.transform = "scale(1.02)"} onMouseLeave={(e) => e.currentTarget.style.transform = "scale(1)"}>
+              <Button component={codingDisabled ? "button" : Link} href={codingDisabled ? undefined : `/auth/dashboard/course/week/${weekId}/task`} size="xs" radius="xl" color={codingTaskCompleted ? "teal" : codingDisabled ? "gray" : "red"} variant="outline" leftSection={<IconCode size={14} />} fullWidth disabled={codingDisabled} onClick={() => { if (!codingDisabled) track(`week-page#coding-btn-${weekId}`, `Buka Coding Task: ${intro.title}`); }} style={{ fontWeight: 800, transition: "all 0.2s ease", borderWidth: 2 }} onMouseEnter={(e) => e.currentTarget.style.transform = "scale(1.02)"} onMouseLeave={(e) => e.currentTarget.style.transform = "scale(1)"}>
                 {codingBtnText}
               </Button>
             </Box>

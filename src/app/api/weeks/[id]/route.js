@@ -200,9 +200,25 @@ export async function GET(request, { params }) {
         },
       });
 
+      let codingTaskSchedule = null;
+      if (codingTaskDefinition && className) {
+        codingTaskSchedule = await prisma.codingTaskSchedule.findFirst({
+          where: {
+            coding_task_definition_id: codingTaskDefinition.id,
+            class_name: className,
+          },
+          select: {
+            start_time: true,
+            deadline: true,
+          },
+        });
+      }
+
       if (codingTaskDefinition) {
         aggregates.codingTask = {
           title: codingTaskDefinition.title,
+          deadline: codingTaskSchedule?.deadline ?? codingTaskDefinition.deadline ?? null,
+          startTime: codingTaskSchedule?.start_time ?? null,
           questions: codingTaskDefinition.questions.map((q) => ({
             id: q.id,
             title: q.title,

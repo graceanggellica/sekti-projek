@@ -430,8 +430,10 @@ model CodingTaskDefinition {
   week_id     Int                  @unique
   title       String
   description String?
+  deadline    DateTime?            @db.Timestamptz(6) 
   week        Week                 @relation(fields: [week_id], references: [id], onDelete: Cascade)
   questions   CodingTaskQuestion[]
+  schedules   CodingTaskSchedule[]
 
   @@map("coding_task_definitions")
 }
@@ -453,6 +455,19 @@ model CodingTaskQuestion {
   submissions        CodingTaskSubmission[]
 
   @@map("coding_task_questions")
+}
+
+model CodingTaskSchedule {
+  id                       String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  coding_task_definition_id String               @db.Uuid
+  class_name               String
+  start_time               DateTime             @db.Timestamptz(6)
+  deadline                 DateTime             @db.Timestamptz(6)
+  created_at               DateTime             @default(now()) @db.Timestamptz(6)
+  codingTaskDefinition     CodingTaskDefinition @relation(fields: [coding_task_definition_id], references: [id], onDelete: Cascade)
+
+  @@unique([coding_task_definition_id, class_name])
+  @@map("coding_task_schedules")
 }
 
 /// Model ini adalah "lembar jawaban". Setiap baris merepresentasikan

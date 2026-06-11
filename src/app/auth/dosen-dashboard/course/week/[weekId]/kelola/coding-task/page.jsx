@@ -20,6 +20,7 @@ function QuestionEditModal({ opened, close, question, onSave, onRemove }) {
   const [order, setOrder] = useState(question?.order || 1);
   const [testCases, setTestCases] = useState(question?.test_cases ? JSON.stringify(question.test_cases, null, 2) : "[]");
   const [referenceCode, setReferenceCode] = useState(question?.reference_code || "");
+  const [expectedOutput, setExpectedOutput] = useState(question?.expected_output || "");
   const isNew = !question?.id;
 
   useEffect(() => {
@@ -29,6 +30,7 @@ function QuestionEditModal({ opened, close, question, onSave, onRemove }) {
       setOrder(question.order || 1);
       setTestCases(question.test_cases ? JSON.stringify(question.test_cases, null, 2) : "[]");
       setReferenceCode(question.reference_code || "");
+      setExpectedOutput(question.expected_output || "");
     }
   }, [question]);
 
@@ -54,6 +56,7 @@ function QuestionEditModal({ opened, close, question, onSave, onRemove }) {
       order: safeOrder, 
       test_cases: parsedTestCases,
       reference_code: referenceCode,
+      expected_output: expectedOutput,
       className: null 
     });
     close();
@@ -63,15 +66,22 @@ function QuestionEditModal({ opened, close, question, onSave, onRemove }) {
     <Modal
       opened={opened}
       onClose={close}
-      title={<Title order={4} c="teal.8">{isNew ? "✨ Tambah Pertanyaan Baru" : `📝 Edit Pertanyaan ${question?.order}`}</Title>}
+      title={<Text fw={800} fz="lg" c="teal.8">{isNew ? "✨ Tambah Pertanyaan Baru" : `📝 Edit Pertanyaan ${question?.order}`}</Text>}
       centered
-      size={isMobile ? "100%" : "70%"}
+      size={isMobile ? "100%" : "75%"}
       fullScreen={isMobile}
       radius="md"
       overlayProps={{ blur: 3, opacity: 0.5 }}
     >
       <Stack gap="lg" mt="xs">
+        {/* Bagian Soal */}
         <Paper withBorder p="md" radius="md" bg="gray.0">
+          <Group gap="xs" mb="md">
+            <ThemeIcon color="teal" variant="light" size="lg" radius="md">
+              <IconCode size={20} />
+            </ThemeIcon>
+            <Title order={5}>Detail Soal</Title>
+          </Group>
           <Group grow align="flex-start" mb="md">
             <TextInput label={<Text fw={600} size="sm">Judul Pertanyaan</Text>} required value={title} onChange={(e) => setTitle(e.currentTarget.value)} placeholder="Contoh: Program Menghitung Luas" />
             <NumberInput label={<Text fw={600} size="sm">Urutan</Text>} required value={order} onChange={(value) => setOrder(value || 1)} min={1} />
@@ -79,38 +89,56 @@ function QuestionEditModal({ opened, close, question, onSave, onRemove }) {
           <Textarea label={<Text fw={600} size="sm">Instruksi / Deskripsi Soal</Text>} required value={instructions} onChange={(e) => setInstructions(e.currentTarget.value)} autosize minRows={4} placeholder="Jelaskan detail tugas yang harus diselesaikan mahasiswa..." />
         </Paper>
         
-        {false && (
-        <Paper withBorder p="md" radius="md" shadow="sm">
+        {/* Bagian Kunci Jawaban & Output */}
+        <Paper withBorder p="md" radius="md" shadow="sm" style={{ borderColor: "var(--mantine-color-orange-3)" }}>
           <Group gap="xs" mb="md">
-            <ThemeIcon color="teal" variant="light" size="lg" radius="md">
+            <ThemeIcon color="orange" variant="light" size="lg" radius="md">
               <IconCheck size={20} />
             </ThemeIcon>
-            <Title order={5}>Kunci Jawaban (Otomatis Penilaian)</Title>
+            <Stack gap={2}>
+              <Title order={5}>Kunci Jawaban & Output yang Diharapkan</Title>
+              <Text size="xs" c="dimmed">Isi bagian ini agar sistem dapat menilai jawaban mahasiswa secara otomatis</Text>
+            </Stack>
           </Group>
           
           <Stack gap="md">
+            {/* Expected Output - FIELD UTAMA */}
             <Box>
               <Group gap="xs" mb={6}>
-                <IconDatabase size={18} color="var(--mantine-color-blue-6)" />
-                <Text size="sm" fw={600}>Test Cases (Format JSON)</Text>
+                <IconCheck size={18} color="var(--mantine-color-teal-6)" />
+                <Text size="sm" fw={700} c="teal.7">Output yang Diharapkan ⭐</Text>
               </Group>
               <Textarea 
-                placeholder='[
-  {
-    "input": "2 3", 
-    "expected": "5"
-  }
-]'
-                value={testCases} 
-                onChange={(e) => setTestCases(e.currentTarget.value)} 
+                placeholder={"Ketik output yang benar sesuai soal ini...\n(Contoh: jika program mencetak nama, tulis output yang persis sama seperti yang seharusnya muncul di terminal)"}
+                value={expectedOutput} 
+                onChange={(e) => setExpectedOutput(e.currentTarget.value)} 
                 autosize 
                 minRows={4}
-                styles={{ input: { fontFamily: "var(--mantine-font-family-monospace)", fontSize: "13px", backgroundColor: "var(--mantine-color-dark-8)", color: "var(--mantine-color-green-4)", padding: "12px", border: "1px solid var(--mantine-color-dark-4)" } }}
+                maxRows={12}
+                styles={{ 
+                  input: { 
+                    fontFamily: "var(--mantine-font-family-monospace)", 
+                    fontSize: "13px", 
+                    backgroundColor: "#0d1117", 
+                    color: "#58c89b", 
+                    padding: "12px", 
+                    border: "1px solid #2ea043",
+                    borderRadius: "6px"
+                  },
+                  // Buat placeholder tampak beda (redup & italic) agar tidak mirip isi asli
+                  "input::placeholder": {
+                    color: "#3d6b4f",
+                    fontStyle: "italic",
+                  }
+                }}
               />
-              <Text size="xs" c="dimmed" mt={6}>Masukkan array objek dengan properti "input" dan "expected" (atau "expected_contains" dsb).</Text>
+              <Text size="xs" c="teal.6" mt={4} fw={600}>
+                ✅ Output ini digunakan sebagai patokan utama penilaian otomatis (auto-scoring). Sesuaikan dengan soal di atas.
+              </Text>
             </Box>
-            
-            <Box mt="xs">
+
+            {/* Reference Code */}
+            <Box>
               <Group gap="xs" mb={6}>
                 <IconFileCode size={18} color="var(--mantine-color-orange-6)" />
                 <Text size="sm" fw={600}>Reference Code (Kode Jawaban Benar)</Text>
@@ -126,7 +154,6 @@ function QuestionEditModal({ opened, close, question, onSave, onRemove }) {
             </Box>
           </Stack>
         </Paper>
-        )}
 
         <Group justify="flex-end" mt="md" wrap="wrap">
           {!isNew && (
@@ -548,19 +575,58 @@ export default function KelolaCodingTaskPage() {
               {taskDefinition.questions.map((q) => (
                 <Accordion.Item key={q.id} value={String(q.id)}>
                   <Accordion.Control>
-                    <Text fw={600} style={{ overflow: "hidden", textOverflow: "ellipsis" }}>
-                      {q.order}. {q.title}
-                    </Text>
+                    <Group gap="sm">
+                      <ThemeIcon variant="filled" color="teal" radius="xl" size="md">{q.order}</ThemeIcon>
+                      <Box style={{ flex: 1, overflow: "hidden" }}>
+                        <Text fw={600} style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{q.title}</Text>
+                        <Group gap="xs" mt={2}>
+                          {q.expected_output && <Badge color="teal" size="xs" variant="dot">Ada Expected Output</Badge>}
+                          {q.reference_code && <Badge color="orange" size="xs" variant="dot">Ada Reference Code</Badge>}
+                          {Array.isArray(q.test_cases) && q.test_cases.length > 0 && <Badge color="blue" size="xs" variant="dot">{q.test_cases.length} Test Case</Badge>}
+                        </Group>
+                      </Box>
+                    </Group>
                   </Accordion.Control>
                   <Accordion.Panel>
-                    <Text size="sm" style={{ whiteSpace: "pre-line" }}>
-                      {q.instructions}
-                    </Text>
-                    {q.submission && (
-                      <Alert color="teal" size="sm" mt="md">
-                        Project terkunci: {q.submission.project_id}
-                      </Alert>
-                    )}
+                    <Stack gap="md">
+                      <Box>
+                        <Text size="xs" fw={700} c="dimmed" tt="uppercase" mb={4}>Instruksi</Text>
+                        <Text size="sm" style={{ whiteSpace: "pre-line" }}>{q.instructions}</Text>
+                      </Box>
+
+                      {q.expected_output && (
+                        <Box>
+                          <Text size="xs" fw={700} c="teal.6" tt="uppercase" mb={4}>⭐ Output yang Diharapkan</Text>
+                          <Paper withBorder p="sm" radius="md" style={{ background: "#0d1117", border: "1px solid #2ea043" }}>
+                            <Text size="sm" style={{ fontFamily: "var(--mantine-font-family-monospace)", color: "#58c89b", whiteSpace: "pre-wrap" }}>
+                              {q.expected_output}
+                            </Text>
+                          </Paper>
+                        </Box>
+                      )}
+
+                      {q.reference_code && (
+                        <Box>
+                          <Text size="xs" fw={700} c="orange.6" tt="uppercase" mb={4}>Reference Code</Text>
+                          <Paper withBorder p="sm" radius="md" style={{ background: "var(--mantine-color-dark-8)" }}>
+                            <Text size="sm" style={{ fontFamily: "var(--mantine-font-family-monospace)", color: "var(--mantine-color-gray-3)", whiteSpace: "pre-wrap" }}>
+                              {q.reference_code}
+                            </Text>
+                          </Paper>
+                        </Box>
+                      )}
+
+                      {Array.isArray(q.test_cases) && q.test_cases.length > 0 && (
+                        <Box>
+                          <Text size="xs" fw={700} c="blue.6" tt="uppercase" mb={4}>Test Cases ({q.test_cases.length})</Text>
+                          <Paper withBorder p="sm" radius="md" style={{ background: "var(--mantine-color-dark-8)" }}>
+                            <Text size="sm" style={{ fontFamily: "var(--mantine-font-family-monospace)", color: "var(--mantine-color-green-4)", whiteSpace: "pre-wrap" }}>
+                              {JSON.stringify(q.test_cases, null, 2)}
+                            </Text>
+                          </Paper>
+                        </Box>
+                      )}
+                    </Stack>
                   </Accordion.Panel>
                 </Accordion.Item>
               ))}

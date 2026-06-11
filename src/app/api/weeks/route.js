@@ -39,49 +39,50 @@ export async function GET(request) {
       // course fields removed (no relation in schema)
       material: w.material
         ? {
-            slug: w.material.slug,
-            title: w.material.title,
-            description: w.material.description,
-            deckFile: w.material.deckFile,
-            pdfUrl: w.material.pdfUrl,
-            totalSlides: w.material.totalSlides,
-          }
+          slug: w.material.slug,
+          title: w.material.title,
+          description: w.material.description,
+          deckFile: w.material.deckFile,
+          pdfUrl: w.material.pdfUrl,
+          totalSlides: w.material.totalSlides,
+        }
         : null,
       quiz: w.quiz
         ? {
-            id: w.quiz.id,
-            title: w.quiz.title,
-            description: w.quiz.description,
-            schedules: w.quiz.schedules || [], // <-- ADDED: Include schedules
-          }
+          id: w.quiz.id,
+          title: w.quiz.title,
+          description: w.quiz.description,
+          schedules: w.quiz.schedules || [], // <-- ADDED: Include schedules
+        }
         : null,
       video: w.video
         ? {
-            id: w.video.id,
-            title: w.video.title,
-            description: w.video.description,
-            url: w.video.url,
-            durationSec: w.video.durationSec,
-          }
+          id: w.video.id,
+          title: w.video.title,
+          description: w.video.description,
+          url: w.video.url,
+          durationSec: w.video.durationSec,
+        }
         : null,
       feedbacks: Array.isArray(w.feedbacks) ? w.feedbacks.map((f) => ({ id: f.id, form_link: f.form_link })) : [],
       feedbackLinks: Array.isArray(w.feedbackLinks)
         ? w.feedbackLinks.map((link) => ({
-            id: link.id,
-            title: link.title,
-            url: link.url,
-            description: link.description,
-            class_name: link.class_name,
-            is_active: link.is_active,
-          }))
+          id: link.id,
+          title: link.title,
+          url: link.url,
+          description: link.description,
+          class_name: link.class_name,
+          is_active: link.is_active,
+        }))
         : [],
       // <-- ADDED: Coding Task Definition
       codingTask: w.codingTaskDefinition
         ? {
-            id: w.codingTaskDefinition.id,
-            title: w.codingTaskDefinition.title,
-            description: w.codingTaskDefinition.description,
-          }
+          id: w.codingTaskDefinition.id,
+          title: w.codingTaskDefinition.title,
+          description: w.codingTaskDefinition.description,
+          deadline: w.codingTaskDefinition.deadline ?? null,
+        }
         : null,
       // -- END ADDED FIELDS
     }));
