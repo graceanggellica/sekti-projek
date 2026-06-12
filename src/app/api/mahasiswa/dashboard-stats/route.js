@@ -358,7 +358,14 @@ export async function GET() {
       // --- Quiz ---
       if (w.quiz) {
         const attempt = quizAttempts.find(a => a.quiz_id === w.quiz.id);
-        const schedule = quizSchedules.find(s => s.quizId === w.quiz.id);
+        // Cari jadwal yang cocok dengan kelas user, atau ambil yang pertama sebagai fallback
+        let schedule = quizSchedules.find(s => s.quizId === w.quiz.id && s.className === user.kelas);
+        if (!schedule && user.kelas) {
+          schedule = quizSchedules.find(s => s.quizId === w.quiz.id);
+        } else if (!schedule) {
+          schedule = quizSchedules.find(s => s.quizId === w.quiz.id);
+        }
+        
         const gamifRecord = quizRecords.find(r => r.quiz_id === w.quiz.id);
         const deadlineISO = schedule?.deadline ? new Date(schedule.deadline).toISOString() : null;
         const isDone = attempt && ["SUBMITTED", "COMPLETED"].includes(attempt.status);

@@ -614,6 +614,9 @@ function QuizGrid({ quizzes, onStartQuiz, onShowScore }) {
     if (quiz.status === "completed") {
       return { label: "SELESAI", color: "teal.8" };
     }
+    if (!quiz.startTime || !quiz.deadline) {
+      return { label: "BELUM TERJADWAL", color: "gray.5" };
+    }
     const now = new Date();
     const startTime = new Date(quiz.startTime);
     const deadline = new Date(quiz.deadline);
@@ -638,7 +641,16 @@ function QuizGrid({ quizzes, onStartQuiz, onShowScore }) {
       );
     }
 
-    // 2. Cek logika berdasarkan tanggal
+    // 2. Cek apakah ada jadwal
+    if (!quiz.startTime || !quiz.deadline) {
+      return (
+        <Button disabled fullWidth variant="light" color="gray" leftSection={<IconLock size={16} />}>
+          Belum Terjadwal
+        </Button>
+      );
+    }
+
+    // 3. Cek logika berdasarkan tanggal
     const now = new Date();
     const startTime = new Date(quiz.startTime);
     const deadline = new Date(quiz.deadline);
@@ -666,7 +678,7 @@ function QuizGrid({ quizzes, onStartQuiz, onShowScore }) {
       );
     }
 
-    // 3. Jika semua kondisi di atas tidak terpenuhi, kuis aktif
+    // 4. Jika semua kondisi di atas tidak terpenuhi, kuis aktif
     return (
       <Button color="teal" fullWidth leftSection={<IconPlayerPlay size={16} />} onClick={() => onStartQuiz(quiz)}>
         Mulai Kuis

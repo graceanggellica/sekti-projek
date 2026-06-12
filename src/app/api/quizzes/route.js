@@ -23,64 +23,57 @@ export async function GET(request) {
     if (authError) return NextResponse.json({ error: authError.message }, { status: 401 });
     if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    // 2. Dapatkan detail pengguna dari database kita, terutama kelasnya
+    // 2. Dapatkan detail pengguna dari database kita
     const currentUser = await prisma.users.findUnique({
       where: { id: user.id },
       select: { kelas: true },
     });
 
-    if (!currentUser || !currentUser.kelas) {
-      // Jika pengguna tidak punya kelas, kembalikan daftar kosong
-      return NextResponse.json({ quizzes: [] }, { status: 200 });
-    }
-
     const { searchParams } = new URL(request.url);
     const weekId = searchParams.get("week_id");
 
-    // 3. Buat kondisi query berdasarkan kelas pengguna dan weekId (jika ada)
-    const whereCondition = {
-      className: currentUser.kelas,
-    };
-
-    // 4. Ambil semua JADWAL KUIS yang sesuai dengan kondisi
-    const quizSchedules = await prisma.quizSchedule.findMany({
-      where: whereCondition,
+    // 3. Ambil semua KUIS beserta pertanyaan, minggu, dan jadwalnya
+    const allQuizzes = await prisma.quiz.findMany({
       include: {
-        quiz: {
-          // Sertakan data kuis yang terhubung
-          include: {
-            questions: { select: { id: true } }, // Hanya butuh jumlah pertanyaan
-            // selalu ambil informasi week agar frontend bisa menampilkan keterangan per minggu
-            weeks: true,
-          },
-        },
+        questions: { select: { id: true } },
+        weeks: true,
+        schedules: true,
       },
       orderBy: {
-        start_time: "asc", // Urutkan berdasarkan jadwal mulai
+        created_at: "asc",
       },
     });
 
-    // 5. Proses dan filter data untuk frontend
-    const quizzesForUser = quizSchedules
-      .map((schedule) => {
+    // 4. Proses dan filter data untuk frontend
+    const quizzesForUser = allQuizzes
+      .map((quiz) => {
         // Jika weekId diberikan tapi kuis ini tidak termasuk dalam week tersebut, lewati
-        if (weekId && (!schedule.quiz.weeks || schedule.quiz.weeks.length === 0)) {
+        if (weekId && (!quiz.weeks || quiz.weeks.length === 0 || !quiz.weeks.some(w => String(w.id) === weekId))) {
           return null;
         }
 
+        // Cari jadwal yang spesifik untuk kelas pengguna
+        let activeSchedule = quiz.schedules.find((s) => s.className === currentUser?.kelas);
+
+        // Jika tidak ada jadwal untuk kelas pengguna, tapi ada jadwal lain, gunakan jadwal pertama sebagai referensi
+        // agar kuis tetap muncul di UI (sesuai permintaan: "tetap muncul cuma tanggal aksesnya beda-beda")
+        if (!activeSchedule && quiz.schedules.length > 0) {
+          activeSchedule = quiz.schedules[0];
+        }
+
         return {
-          id: schedule.quiz.id,
-          title: schedule.quiz.title,
-          description: schedule.quiz.description,
-          timeLimit: schedule.quiz.time_limit,
-          totalQuestions: schedule.quiz.questions?.length || 0,
-          // Tambahkan informasi jadwal
-          startTime: schedule.start_time,
-          deadline: schedule.deadline,
-          weeks: schedule.quiz.weeks || [], // kirim array minggu yang terkait
+          id: quiz.id,
+          title: quiz.title,
+          description: quiz.description,
+          timeLimit: quiz.time_limit,
+          totalQuestions: quiz.questions?.length || 0,
+          // Informasi jadwal (bisa null jika benar-benar tidak ada jadwal di sistem)
+          startTime: activeSchedule?.start_time || null,
+          deadline: activeSchedule?.deadline || null,
+          weeks: quiz.weeks || [],
         };
       })
-      .filter(Boolean); // Menghapus item null dari hasil map
+      .filter(Boolean);
 
     return NextResponse.json({ quizzes: quizzesForUser }, { status: 200 });
   } catch (err) {
