@@ -20,7 +20,8 @@ import { notifications } from "@mantine/notifications";
 import { ResponsiveContainer, PieChart, Pie, Cell, BarChart, CartesianGrid, XAxis, YAxis, Tooltip as RechartsTooltip, Bar } from "recharts";
 import RouteSkeleton from "@/components/loading/RouteSkeleton";
 import { ENABLE_SCORING } from "@/lib/featureFlags";
-
+import Lottie from "lottie-react";
+import successAnimation from "@/assets/lottie/success.json";
 // ─── FEATURE FLAGS ───────────────────────────────────────────────────────────
 // Set ke `true` untuk menampilkan kembali fitur gamifikasi di dashboard
 const ENABLE_GAMIFICATION = false;
@@ -458,17 +459,24 @@ export default function MahasiswaDashboard() {
                 <Group wrap="nowrap" align="center" style={{ cursor: 'default' }}>
                   <ThemeIcon color="indigo.6" variant="light" size="sm" radius="md"><IconCalendar size={14} /></ThemeIcon>
                   <ActionIcon
-                    size="xs"
-                    variant="filled"
+                    size="sm"
+                    variant="subtle"
                     onClick={() => setDisplayedMonth(d => dayjs(d).subtract(1, 'month').toDate())}
                     aria-label="previous month"
-                    style={{ marginLeft: 6, padding: 6, backgroundColor: '#bfdbfe', color: '#1e40af' }}
+                    style={{ marginLeft: 4, color: '#64748b' }}
                   >
-                    ◀
+                    <IconChevronLeft size={16} />
                   </ActionIcon>
-                  <Text suppressHydrationWarning fw={800} size="xs" lh={1.2} truncate="end" c="gray.9" style={{ marginLeft: 6 }}>{dayjs(displayedMonth).format('MMMM')}</Text>
-                  <Text suppressHydrationWarning fw={800} size="xs" lh={1.2} truncate="end" c="gray.9" style={{ marginLeft: 4 }}>{displayedMonth.getFullYear()}</Text>
-                  <ActionIcon size="xs" variant="filled" onClick={() => setDisplayedMonth(d => dayjs(d).add(1, 'month').toDate())} style={{ marginLeft: 6, padding: 6, backgroundColor: '#bfdbfe', color: '#1e40af' }}>▶</ActionIcon>
+                  <Text suppressHydrationWarning fw={800} size="xs" lh={1.2} truncate="end" c="gray.9" style={{ margin: '0 4px' }}>{dayjs(displayedMonth).format('MMMM')} {displayedMonth.getFullYear()}</Text>
+                  <ActionIcon 
+                    size="sm" 
+                    variant="subtle" 
+                    onClick={() => setDisplayedMonth(d => dayjs(d).add(1, 'month').toDate())} 
+                    style={{ color: '#64748b' }}
+                    aria-label="next month"
+                  >
+                    <IconChevronRight size={16} />
+                  </ActionIcon>
                 </Group>
               </Group>
               <Group gap={2}>
@@ -541,7 +549,7 @@ export default function MahasiswaDashboard() {
 
                                 if (deduped.length === 1 && (deduped[0].type === 'quiz' || deduped[0].type === 'code')) {
                                   handleEventClick(deduped[0]);
-                                } else {
+                                } else if (deduped.length > 0) {
                                   setKalenderModal({ date, events: deduped });
                                 }
                   }}
@@ -549,17 +557,20 @@ export default function MahasiswaDashboard() {
                   {date}
                   {events.length > 0 && (
                     <Group gap={2} pos="absolute" bottom={2} justify="center">
-                      {events.slice(0, 3).map((e, idx) => (
-                        <Box
-                          key={idx}
-                          w={2.5}
-                          h={2.5}
-                          style={{
-                            borderRadius: "50%",
-                            backgroundColor: e.type === "quiz" ? "#3b82f6" : "#22c55e",
-                          }}
-                        />
-                      ))}
+                      {events.slice(0, 3).map((e, idx) => {
+                        const dotColor = e.isOpening ? "#eab308" : e.isDeadline ? "#ef4444" : (e.type === "quiz" ? "#3b82f6" : "#10b981");
+                        return (
+                          <Box
+                            key={idx}
+                            w={3}
+                            h={3}
+                            style={{
+                              borderRadius: "50%",
+                              backgroundColor: dotColor,
+                            }}
+                          />
+                        );
+                      })}
                     </Group>
                   )}
                 </Center>
@@ -1536,63 +1547,147 @@ export default function MahasiswaDashboard() {
       <Modal
         opened={taskDetailModal}
         onClose={() => setTaskDetailModal(false)}
-        title={<Text fw={700} size="lg" c="dark.9">Detail Tugas</Text>}
+        withCloseButton={false}
         centered
         radius={24}
+        size="md"
+        padding={0}
+        overlayProps={{ backgroundOpacity: 0.4, blur: 4 }}
+        styles={{
+          content: {
+            overflow: "hidden",
+            border: "1px solid rgba(255,255,255,0.8)",
+            boxShadow: "0 20px 40px rgba(0,0,0,0.1)",
+          }
+        }}
       >
-        {selectedTask && (
-          <Box p="md">
-            <Stack gap="sm">
-              <Text fw={800} size="md">{selectedTask.title}</Text>
-              <Group gap="xs" align="center">
-                {ENABLE_SCORING && (
-                  <Badge variant="light" color="teal" size="sm">Score: {selectedTask.score ?? 0}</Badge>
-                )}
-                <Badge variant="light" color="green" size="sm">Status: {selectedTask.status ?? (selectedTask.submission ? "Selesai" : "Belum")}</Badge>
-                <Badge variant="light" color="blue" size="sm">Kelas: {selectedTask.class}</Badge>
-              </Group>
-              {ENABLE_SCORING && selectedTask.xp && (
-                <Text size="sm">XP: {selectedTask.xp}</Text>
-              )}
+        {selectedTask && (() => {
+          const isQuiz = selectedTask.type === "quiz";
+          const isCode = selectedTask.type === "code";
+          const isRead = selectedTask.type === "read";
 
-              {/* Additional timestamps and metadata (sourced from API) */}
-              <Stack spacing={6} mt="sm">
-                
+          const iconType = isQuiz ? <IconQuestionMark size={24} stroke={3} /> : isCode ? <IconCode size={24} stroke={2.5} /> : <IconBook2 size={24} stroke={2.5} />;
+          const gradient = isCode ? "linear-gradient(135deg, #10b981 0%, #059669 100%)" : isQuiz ? "linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)" : "linear-gradient(135deg, #10b981 0%, #3b82f6 100%)";
+          const lightBg = isCode ? "#ecfdf5" : isQuiz ? "#eff6ff" : "#f0fdf4";
+          const mainColor = isCode ? "teal" : isQuiz ? "blue" : "teal";
+          const score = selectedTask.score ?? selectedTask.nilai ?? 0;
+          
+          const submissionDate = selectedTask.submissionISO ? dayjs(selectedTask.submissionISO).format('D MMM YYYY') : (selectedTask.submission ? dayjs(selectedTask.submission).format('D MMM YYYY') : '-');
+          const submissionTime = selectedTask.submissionISO ? dayjs(selectedTask.submissionISO).format('HH:mm') : (selectedTask.time ?? (selectedTask.submission ? dayjs(selectedTask.submission).format('HH:mm') : '-'));
+          const deadlineFormatted = selectedTask.deadlineISO ? dayjs(selectedTask.deadlineISO).format('D MMM YYYY - HH:mm') : (selectedTask.deadline ?? '-');
 
-                {selectedTask.type === 'quiz' && (
-                  <>
-                    <Text size="sm">Nilai: <Text span fw={800}>{selectedTask.score ?? selectedTask.nilai ?? ''}</Text></Text>
-                    <Text size="sm">Tanggal terakhir mengerjakan: <Text span fw={800}>{selectedTask.submissionISO ? dayjs(selectedTask.submissionISO).format('D MMM YYYY') : (selectedTask.submission ? dayjs(selectedTask.submission).format('D MMM YYYY') : '')}</Text></Text>
-                    <Text size="sm">Jam terakhir mengerjakan: <Text span fw={800}>{selectedTask.submissionISO ? dayjs(selectedTask.submissionISO).format('HH:mm') : (selectedTask.time ?? (selectedTask.submission ? dayjs(selectedTask.submission).format('HH:mm') : ''))}</Text></Text>
-                    <Text size="sm">Deadline quiz: <Text span fw={800}>{selectedTask.deadlineISO ? dayjs(selectedTask.deadlineISO).format('D MMM YYYY - HH:mm') : (selectedTask.deadline ?? '')}</Text></Text>
-                  </>
-                )}
+          const accessDate = selectedTask.lastAccessedISO ? dayjs(selectedTask.lastAccessedISO).format('D MMM YYYY') : (selectedTask.lastAccessed ? dayjs(selectedTask.lastAccessed).format('D MMM YYYY') : (selectedTask.lastActivityISO ? dayjs(selectedTask.lastActivityISO).format('D MMM YYYY') : (selectedTask.lastActivity ? dayjs(selectedTask.lastActivity).format('D MMM YYYY') : '-')));
+          const accessTime = selectedTask.lastAccessedISO ? dayjs(selectedTask.lastAccessedISO).format('HH:mm') : (selectedTask.lastAccessed ? dayjs(selectedTask.lastAccessed).format('HH:mm') : (selectedTask.lastActivityISO ? dayjs(selectedTask.lastActivityISO).format('HH:mm') : (selectedTask.lastActivity ? dayjs(selectedTask.lastActivity).format('HH:mm') : '-')));
 
-                {selectedTask.type === 'code' && (
-                  <>
-                    <Text size="sm">Nilai: <Text span fw={800}>{selectedTask.score ?? selectedTask.nilai ?? ''}</Text></Text>
-                    <Text size="sm">Tanggal terakhir mengerjakan: <Text span fw={800}>{selectedTask.submissionISO ? dayjs(selectedTask.submissionISO).format('D MMM YYYY') : (selectedTask.submission ? dayjs(selectedTask.submission).format('D MMM YYYY') : '')}</Text></Text>
-                    <Text size="sm">Jam terakhir mengerjakan: <Text span fw={800}>{selectedTask.submissionISO ? dayjs(selectedTask.submissionISO).format('HH:mm') : (selectedTask.time ?? (selectedTask.submission ? dayjs(selectedTask.submission).format('HH:mm') : ''))}</Text></Text>
-                    <Text size="sm">Deadline tugas coding: <Text span fw={800}>{selectedTask.deadlineISO ? dayjs(selectedTask.deadlineISO).format('D MMM YYYY - HH:mm') : (selectedTask.deadline ?? '')}</Text></Text>
-                  </>
-                )}
+          return (
+            <Box>
+              <Box
+                p="xl"
+                style={{
+                  background: gradient,
+                  position: "relative",
+                  overflow: "hidden"
+                }}
+              >
+                <Box style={{ position: "absolute", top: -20, right: -20, opacity: 0.2 }}>
+                  <IconAward size={140} stroke={1.5} />
+                </Box>
+                <Stack gap="xs" style={{ position: "relative", zIndex: 2 }}>
+                  <Group gap={8}>
+                    <ThemeIcon variant="white" color={mainColor} size="lg" radius="xl" style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.1)" }}>
+                      {iconType}
+                    </ThemeIcon>
+                    <Badge variant="white" color={mainColor} fw={900} size="sm" radius="sm">
+                      {isQuiz ? "DETAIL KUIS" : isCode ? "DETAIL TUGAS CODING" : "DETAIL MATERI"}
+                    </Badge>
+                  </Group>
+                  <Title order={3} c="white" fw={900} mt="sm" style={{ textShadow: "0 2px 10px rgba(0,0,0,0.1)", letterSpacing: "-0.5px" }}>
+                    {selectedTask.title}
+                  </Title>
+                </Stack>
+              </Box>
 
-                {selectedTask.type === 'read' && (
-                  <>
-                    <Text size="sm">Nilai: <Text span fw={800}>{selectedTask.score ?? selectedTask.nilai ?? ''}</Text></Text>
-                    {(selectedTask.lastAccessedISO || selectedTask.lastAccessed || selectedTask.lastActivityISO || selectedTask.lastActivity) && (
-                      <>
-                        <Text size="sm">Tanggal terakhir diakses: <Text span fw={800}>{selectedTask.lastAccessedISO ? dayjs(selectedTask.lastAccessedISO).format('D MMM YYYY') : (selectedTask.lastAccessed ? dayjs(selectedTask.lastAccessed).format('D MMM YYYY') : (selectedTask.lastActivityISO ? dayjs(selectedTask.lastActivityISO).format('D MMM YYYY') : (selectedTask.lastActivity ? dayjs(selectedTask.lastActivity).format('D MMM YYYY') : '')))}</Text></Text>
-                        <Text size="sm">Jam terakhir diakses: <Text span fw={800}>{selectedTask.lastAccessedISO ? dayjs(selectedTask.lastAccessedISO).format('HH:mm') : (selectedTask.lastAccessed ? dayjs(selectedTask.lastAccessed).format('HH:mm') : (selectedTask.lastActivityISO ? dayjs(selectedTask.lastActivityISO).format('HH:mm') : (selectedTask.lastActivity ? dayjs(selectedTask.lastActivity).format('HH:mm') : '')))}</Text></Text>
-                      </>
-                    )}
-                    <Text size="sm">Deadline materi: <Text span fw={800}>{selectedTask.deadlineISO ? dayjs(selectedTask.deadlineISO).format('D MMM YYYY - HH:mm') : (selectedTask.deadline ?? '')}</Text></Text>
-                  </>
-                )}
-              </Stack>
-            </Stack>
-          </Box>
-        )}
+              <Box p="xl" bg="white">
+                <Stack gap="xl">
+                  {isRead ? (
+                    <Stack align="center" gap="xs" py="md">
+                      <Box w={120} h={120}>
+                        <Lottie animationData={successAnimation} loop={false} />
+                      </Box>
+                      <Text
+                        fw={900}
+                        size="xl"
+                        ta="center"
+                        tt="uppercase"
+                        ls={1}
+                        style={{
+                          background: "linear-gradient(135deg, #10b981 0%, #3b82f6 100%)",
+                          WebkitBackgroundClip: "text",
+                          WebkitTextFillColor: "transparent"
+                        }}
+                      >
+                        Completed
+                      </Text>
+                      <Text size="sm" c="gray.6" ta="center" fw={600}>
+                        Materi telah selesai dibaca
+                      </Text>
+                    </Stack>
+                  ) : (
+                    <Stack gap="md">
+                      <Paper p="md" radius="xl" bg={lightBg} style={{ border: `1px solid var(--mantine-color-${mainColor}-2)` }}>
+                        <Stack gap={4} align="center" justify="center">
+                          <Text size="10px" fw={900} c={`${mainColor}.7`} tt="uppercase" ls={1}>Nilai Diperoleh</Text>
+                          <Text fw={900} size={42} lh={1} c={`${mainColor}.9`}>{score}</Text>
+                        </Stack>
+                      </Paper>
+
+                      <Box mt="xs">
+                        <Text fw={700} size="sm" mb="xs" c="dark.9">Informasi Aktivitas</Text>
+                        <Stack gap={6}>
+                          <Group justify="space-between">
+                            <Text size="sm" c="dimmed" fw={600}>Kelas</Text>
+                            <Text size="sm" fw={800}>{selectedTask.class || '-'}</Text>
+                          </Group>
+                          <Group justify="space-between">
+                            <Text size="sm" c="dimmed" fw={600}>Status</Text>
+                            <Badge color="teal" variant="light">{selectedTask.status ?? (selectedTask.submission ? "Selesai" : "Selesai")}</Badge>
+                          </Group>
+                          <Group justify="space-between">
+                            <Text size="sm" c="dimmed" fw={600}>Waktu Dikerjakan</Text>
+                            <Text size="sm" fw={800}>
+                              {submissionDate !== '-' ? `${submissionDate}, ${submissionTime}` : '-'}
+                            </Text>
+                          </Group>
+                          <Group justify="space-between">
+                            <Text size="sm" c="dimmed" fw={600}>Deadline {isQuiz ? 'Quiz' : 'Tugas Coding'}</Text>
+                            <Text size="sm" fw={800} c="red.6">
+                              {deadlineFormatted}
+                            </Text>
+                          </Group>
+                        </Stack>
+                      </Box>
+                    </Stack>
+                  )}
+
+                  <Button
+                    variant="light"
+                    color={mainColor}
+                    radius="xl"
+                    size="lg"
+                    fullWidth
+                    fw={800}
+                    onClick={() => setTaskDetailModal(false)}
+                    style={{ transition: "all 0.2s" }}
+                    onMouseEnter={(e) => e.currentTarget.style.transform = "scale(1.02)"}
+                    onMouseLeave={(e) => e.currentTarget.style.transform = "scale(1)"}
+                  >
+                    Tutup
+                  </Button>
+                </Stack>
+              </Box>
+            </Box>
+          );
+        })()}
       </Modal>
     </Container>
   );
