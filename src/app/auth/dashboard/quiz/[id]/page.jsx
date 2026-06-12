@@ -628,65 +628,7 @@ export default function QuizQuestionPage() {
                 <Text fw={900} style={{ fontSize: 64, lineHeight: 1, color: '#065f46' }}>
                   {scoreData.score}
                 </Text>
-                <Text size="10px" c="green.8" fw={600} mt={4}>Percobaan {attemptCount} / 3</Text>
               </Paper>
-
-              {/* History Section Trigger & Content */}
-              {allAttempts.length > 0 && (
-                <Box w="100%" mt="xs">
-                  <Collapse in={showHistory}>
-                    <Group justify="space-between" align="center" mb={4}>
-                      <Text size="xs" fw={700} c="dimmed">Riwayat Percobaan</Text>
-                      <ActionIcon 
-                        variant="subtle" 
-                        color="blue" 
-                        size="xs" 
-                        onClick={() => setShowHistory(false)}
-                      >
-                        <IconHistory size={14} />
-                      </ActionIcon>
-                    </Group>
-                    <Divider mb="xs" />
-                    
-                    <Stack gap={4} style={{ maxHeight: 150, overflowY: 'auto', padding: '0 8px' }}>
-                      {allAttempts.map((att, i) => {
-                        const dateStr = att.finished_at ? new Date(att.finished_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-';
-                        const dur = att.started_at && att.finished_at 
-                          ? Math.floor((new Date(att.finished_at) - new Date(att.started_at)) / 1000)
-                          : 0;
-                        const m = Math.floor(dur / 60);
-                        const s = dur % 60;
-                        
-                        return (
-                          <Group key={att.id} justify="space-between" p="xs" style={{ borderBottom: '1px solid var(--mantine-color-gray-1)' }}>
-                            <Box style={{ textAlign: 'left' }}>
-                              <Text size="10px" fw={700}>Percobaan {allAttempts.length - i}</Text>
-                              <Text size="9px" c="dimmed">{dateStr} • {m}m {s}s</Text>
-                            </Box>
-                            <Badge variant="light" color={att.score >= 70 ? "teal" : "orange"} size="xs">
-                              Skor: {att.score}
-                            </Badge>
-                          </Group>
-                        );
-                      })}
-                    </Stack>
-                  </Collapse>
-
-                  {!showHistory && (
-                    <Group justify="flex-end">
-                      <ActionIcon 
-                        variant="light" 
-                        color="blue" 
-                        radius="xl"
-                        onClick={() => setShowHistory(true)}
-                        title="Lihat Riwayat"
-                      >
-                        <IconHistory size={16} />
-                      </ActionIcon>
-                    </Group>
-                  )}
-                </Box>
-              )}
 
               <SimpleGrid cols={2} w="100%">
                 <Box>
