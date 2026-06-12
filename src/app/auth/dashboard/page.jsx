@@ -10,7 +10,7 @@ import {
   IconCode, IconBook2, IconQuestionMark, IconCheck, IconTargetArrow,
   IconInfoCircle, IconChevronRight, IconChevronLeft, IconTrendingUp, IconCalendar,
   IconFlame, IconClipboardList, IconStar, IconAward, IconBolt,
-  IconDownload, IconFilter, IconTrophy, IconArrowUpRight, IconCopy
+  IconDownload, IconFilter, IconTrophy, IconArrowUpRight, IconCopy, IconX
 } from "@tabler/icons-react";
 import { useUser } from "@/hooks/useUser";
 import { useState, useMemo, useEffect, Fragment } from "react";
@@ -47,15 +47,36 @@ export default function MahasiswaDashboard() {
   const goWorkspace = () => router.push("/auth/dashboard/workspace");
   const goCourse = () => router.push("/auth/dashboard/course");
 
-  const handleTaskAction = (task) => {
-    // Track navigation / start interaction before navigating
+  const handleTaskAction = (task, e) => {
+    if (e) e.stopPropagation();
+    // Membuka modal detail terlebih dahulu sebelum navigasi (sesuai request)
+    const isDone = !!task.submission || task.status === "Selesai" || task.progressStatus === "completed" || task.score !== undefined;
+    if (isDone) {
+      setDetailModal(task);
+    } else {
+      setSelectedTask(task);
+      setTaskDetailModal(true);
+    }
+  };
+
+  const handleTaskClick = (task) => {
+    const isDone = !!task.submission || task.status === "Selesai" || task.progressStatus === "completed" || task.score !== undefined;
+    if (isDone) {
+      setDetailModal(task);
+    } else {
+      setSelectedTask(task);
+      setTaskDetailModal(true);
+    }
+  };
+
+  // Fungsi navigasi yang dipicu dari dalam modal "Mulai Kerjakan"
+  const startWorking = (task) => {
     try {
       if (task.type === 'read' && task.slug) {
         trackInteraction(`dashboard:open-material:${task.slug}`, `Open material ${task.title}`);
       }
       if (task.type === 'quiz' && task.quizId) {
         trackInteraction(`dashboard:open-quiz:${task.quizId}`, `Open quiz ${task.title}`);
-        // best-effort: emit an initialized/attempt signal for telemetry (attempt id is a nav marker)
         trackQuizAttempt(String(task.quizId), task.title, `nav-${Date.now()}`);
       }
       if (task.type === 'code' && task.weekId) {
@@ -73,16 +94,6 @@ export default function MahasiswaDashboard() {
       router.push(`/auth/dashboard/course/${task.slug}`);
     } else {
       goCourse();
-    }
-  };
-
-  const handleTaskClick = (task) => {
-    const isDone = !!task.submission || task.status === "Selesai" || task.progressStatus === "completed" || task.score !== undefined;
-    if (isDone) {
-      setDetailModal(task);
-    } else {
-      setSelectedTask(task);
-      setTaskDetailModal(true);
     }
   };
 
@@ -856,26 +867,31 @@ export default function MahasiswaDashboard() {
         {/* Belum Selesai */}
         <Grid.Col span={{ base: 12, md: 6 }}>
           <Box
-            p="sm"
+            p="md"
             style={{
-              borderRadius: "20px",
+              borderRadius: "24px",
               backgroundColor: "white",
-              border: "1px solid #e2e8f0",
+              border: "1px solid #f1f5f9",
               height: "100%",
-              boxShadow: "0 4px 12px rgba(0,0,0,0.03)"
+              boxShadow: "0 4px 20px rgba(0,0,0,0.02)",
+              position: "relative",
+              overflow: "hidden"
             }}
           >
-            <Group justify="space-between" mb="xs">
+            {/* Subtle background glow */}
+            <Box style={{ position: "absolute", top: -30, left: -30, width: 80, height: 80, borderRadius: "50%", background: "rgba(239, 68, 68, 0.03)", filter: "blur(30px)", pointerEvents: "none" }} />
+            
+            <Group justify="space-between" mb="md" style={{ position: "relative", zIndex: 1 }}>
               <Group gap="xs">
-                <Box w={10} h={10} bg="red.5" style={{ borderRadius: "50%", boxShadow: "0 0 0 3px #fee2e2" }} />
-                <Title order={6} fw={900} c="gray.9" style={{ letterSpacing: "-0.5px" }}>Belum Selesai</Title>
+                <Box w={12} h={12} bg="red.5" style={{ borderRadius: "4px", boxShadow: "0 2px 8px rgba(239, 68, 68, 0.3)" }} />
+                <Title order={6} fw={900} c="gray.9" style={{ letterSpacing: "-0.5px", fontSize: "14px" }}>Belum Selesai</Title>
               </Group>
-              <Badge variant="light" color="red" size="sm" radius="xl" fw={900}>
-                {sortedUncompleted.length}
+              <Badge variant="light" color="red" size="sm" radius="xl" fw={900} styles={{ label: { fontSize: '10px' } }}>
+                {sortedUncompleted.length} Tugas
               </Badge>
             </Group>
 
-            <Stack gap="xs">
+            <Stack gap="sm" style={{ position: "relative", zIndex: 1 }}>
               {[
                 { label: "Quiz", type: "quiz", color: "blue" },
                 { label: "Tugas Coding", type: "code", color: "teal" },
@@ -890,63 +906,67 @@ export default function MahasiswaDashboard() {
                 const hasMore = tasks.length > 1;
 
                 return (
-                  <Stack key={cat.type} gap={4}>
-                    <Text size="9px" fw={900} c="dimmed" tt="uppercase" ls={0.5}>{cat.label}</Text>
+                  <Stack key={cat.type} gap={6}>
+                    <Text size="10px" fw={900} c="gray.5" tt="uppercase" ls={1} mb={2}>{cat.label}</Text>
 
                     {visibleTasks.map((task) => {
                       const isActive = task.week === activeWeekNum;
                       return (
                         <Box
                           key={`${task.type}-${task.id}`}
-                          p={6}
+                          p={10}
                           style={{
-                            borderRadius: "12px",
+                            borderRadius: "16px",
                             backgroundColor: isActive ? "#f0fdf4" : "#f8fafc",
                             border: `1px solid ${isActive ? "#bdf2d5" : "#f1f5f9"}`,
-                            transition: "all 0.2s ease",
-                            cursor: "pointer"
+                            transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+                            cursor: "pointer",
+                            boxShadow: isActive ? "0 4px 12px rgba(16, 185, 129, 0.05)" : "none"
                           }}
                           onClick={() => handleTaskClick(task)}
                           onMouseEnter={(e) => {
-                            e.currentTarget.style.transform = "translateX(2px)";
+                            e.currentTarget.style.transform = "translateX(4px)";
                             e.currentTarget.style.borderColor = isActive ? "#10b981" : "#3b82f6";
                             e.currentTarget.style.backgroundColor = "white";
+                            e.currentTarget.style.boxShadow = "0 8px 20px rgba(0,0,0,0.04)";
                           }}
                           onMouseLeave={(e) => {
                             e.currentTarget.style.transform = "none";
-                            e.currentTarget.style.borderColor = isActive ? "#bdf2d5" : "#e2e8f0";
+                            e.currentTarget.style.borderColor = isActive ? "#bdf2d5" : "#f1f5f9";
                             e.currentTarget.style.backgroundColor = isActive ? "#f0fdf4" : "#f8fafc";
+                            e.currentTarget.style.boxShadow = isActive ? "0 4px 12px rgba(16, 185, 129, 0.05)" : "none";
                           }}
                         >
                           <Group justify="space-between" wrap="nowrap" gap="xs">
-                            <Group gap={8} wrap="nowrap" style={{ flex: 1 }}>
-                              <ThemeIcon size={24} radius="md" variant="light" color={cat.color}>
+                            <Group gap={10} wrap="nowrap" style={{ flex: 1 }}>
+                              <ThemeIcon size={32} radius="10px" variant="light" color={cat.color} style={{ background: `var(--mantine-color-${cat.color}-1)` }}>
                                 {getIcon(task.type)}
                               </ThemeIcon>
                               <Stack gap={0} style={{ overflow: "hidden" }}>
-                                <Text fw={800} size="xs" lh={1.1} c="dark.9" truncate>{task.title}</Text>
-                                <Group gap={4}>
-                                  <Text size="9px" fw={800} c={isActive ? "teal.7" : "dimmed"}>W{task.week}</Text>
+                                <Text fw={900} size="xs" lh={1.2} c="dark.9" truncate style={{ letterSpacing: "-0.2px" }}>{task.title}</Text>
+                                <Group gap={4} mt={2}>
+                                  <Badge size="xs" variant="outline" color={isActive ? "teal.6" : "gray.5"} h={14} px={4} fw={900} style={{ fontSize: '8px', borderStyle: 'dashed' }}>W{task.week}</Badge>
                                   <Divider orientation="vertical" h={8} />
-                                  <Text size="9px" c="red.6" fw={900}>⏰ {task.deadline}</Text>
+                                  <Text size="10px" c="red.6" fw={900}>⏰ {task.deadline}</Text>
                                 </Group>
                               </Stack>
                             </Group>
                             <Box
                               style={{
-                                padding: "4px 8px",
-                                borderRadius: "8px",
+                                padding: "6px 12px",
+                                borderRadius: "10px",
                                 background: isActive ? "#10b981" : "#3b82f6",
                                 color: "white",
                                 display: "flex",
                                 alignItems: "center",
-                                gap: "2px",
-                                cursor: "pointer"
+                                gap: "4px",
+                                cursor: "pointer",
+                                boxShadow: `0 4px 10px ${isActive ? "#10b981" : "#3b82f6"}44`
                               }}
-                              onClick={() => handleTaskAction(task)}
+                              onClick={(e) => handleTaskAction(task, e)}
                             >
                               <Text size="10px" fw={900}>Mulai</Text>
-                              <IconChevronRight size={10} stroke={3} />
+                              <IconChevronRight size={10} stroke={4} />
                             </Box>
                           </Group>
                         </Box>
@@ -957,11 +977,12 @@ export default function MahasiswaDashboard() {
                         variant="subtle"
                         color="gray"
                         size="compact-xs"
-                        h={20}
+                        h={24}
                         radius="xl"
                         onClick={() => toggleExpand(catId)}
+                        style={{ alignSelf: 'center' }}
                       >
-                        <Text size="10px" fw={900}>{isExpanded ? "Sembunyikan" : `+${tasks.length - 1} lainnya`}</Text>
+                        <Text size="10px" fw={900} c="gray.5">{isExpanded ? "Sembunyikan" : `+${tasks.length - 1} lainnya`}</Text>
                       </Button>
                     )}
                   </Stack>
@@ -974,26 +995,31 @@ export default function MahasiswaDashboard() {
         {/* Sudah Selesai */}
         <Grid.Col span={{ base: 12, md: 6 }}>
           <Box
-            p="sm"
+            p="md"
             style={{
-              borderRadius: "20px",
+              borderRadius: "24px",
               backgroundColor: "white",
-              border: "1px solid #e2e8f0",
+              border: "1px solid #f1f5f9",
               height: "100%",
-              boxShadow: "0 4px 12px rgba(0,0,0,0.03)"
+              boxShadow: "0 4px 20px rgba(0,0,0,0.02)",
+              position: "relative",
+              overflow: "hidden"
             }}
           >
-            <Group justify="space-between" mb="xs">
+            {/* Subtle background glow */}
+            <Box style={{ position: "absolute", top: -30, left: -30, width: 80, height: 80, borderRadius: "50%", background: "rgba(16, 185, 129, 0.03)", filter: "blur(30px)", pointerEvents: "none" }} />
+            
+            <Group justify="space-between" mb="md" style={{ position: "relative", zIndex: 1 }}>
               <Group gap="xs">
-                <Box w={10} h={10} bg="teal.5" style={{ borderRadius: "50%", boxShadow: "0 0 0 3px #f0fdf4" }} />
-                <Title order={6} fw={900} c="gray.9" style={{ letterSpacing: "-0.5px" }}>Sudah Selesai</Title>
+                <Box w={12} h={12} bg="teal.5" style={{ borderRadius: "4px", boxShadow: "0 2px 8px rgba(16, 185, 129, 0.3)" }} />
+                <Title order={6} fw={900} c="gray.9" style={{ letterSpacing: "-0.5px", fontSize: "14px" }}>Sudah Selesai</Title>
               </Group>
-              <Badge variant="light" color="teal" size="sm" radius="xl" fw={900}>
-                {completedTasks.length}
+              <Badge variant="light" color="teal" size="sm" radius="xl" fw={900} styles={{ label: { fontSize: '10px' } }}>
+                {completedTasks.length} Tugas
               </Badge>
             </Group>
 
-            <Stack gap="xs">
+            <Stack gap="sm" style={{ position: "relative", zIndex: 1 }}>
               {[
                 { label: "Quiz", type: "quiz", color: "blue" },
                 { label: "Tugas Coding", type: "code", color: "teal" },
@@ -1008,42 +1034,46 @@ export default function MahasiswaDashboard() {
                 const hasMore = tasks.length > 1;
 
                 return (
-                  <Stack key={cat.type} gap={4}>
-                    <Text size="9px" fw={900} c="dimmed" tt="uppercase" ls={0.5}>{cat.label}</Text>
+                  <Stack key={cat.type} gap={6}>
+                    <Text size="10px" fw={900} c="gray.5" tt="uppercase" ls={1} mb={2}>{cat.label}</Text>
 
                     {visibleTasks.map((task) => (
                       <Box
                         key={`${task.type}-${task.id}`}
-                        p={6}
+                        p={10}
                         style={{
-                          borderRadius: "12px",
-                          backgroundColor: "#f1f5f9",
-                          border: "1px solid #e2e8f0",
-                          transition: "all 0.2s ease",
+                          borderRadius: "16px",
+                          backgroundColor: "#f8fafc",
+                          border: "1px solid #f1f5f9",
+                          transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
                           cursor: "pointer",
-                          opacity: 0.85
+                          opacity: 0.95
                         }}
                         onClick={() => handleTaskClick(task)}
                         onMouseEnter={(e) => {
-                          e.currentTarget.style.transform = "translateX(2px)";
+                          e.currentTarget.style.transform = "translateX(4px)";
                           e.currentTarget.style.borderColor = "#10b981";
                           e.currentTarget.style.backgroundColor = "white";
+                          e.currentTarget.style.boxShadow = "0 8px 20px rgba(0,0,0,0.04)";
+                          e.currentTarget.style.opacity = "1";
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = "none";
-                          e.currentTarget.style.borderColor = "#e2e8f0";
-                          e.currentTarget.style.backgroundColor = "#f1f5f9";
+                          e.currentTarget.style.borderColor = "#f1f5f9";
+                          e.currentTarget.style.backgroundColor = "#f8fafc";
+                          e.currentTarget.style.boxShadow = "none";
+                          e.currentTarget.style.opacity = "0.95";
                         }}
                       >
                         <Group justify="space-between" wrap="nowrap" gap="xs">
-                          <Group gap={8} wrap="nowrap" style={{ flex: 1 }}>
-                            <ThemeIcon size={24} radius="md" variant="light" color={cat.color}>
+                          <Group gap={10} wrap="nowrap" style={{ flex: 1 }}>
+                            <ThemeIcon size={32} radius="10px" variant="light" color={cat.color} style={{ background: `var(--mantine-color-${cat.color}-1)` }}>
                               {getIcon(task.type)}
                             </ThemeIcon>
                             <Stack gap={0} style={{ overflow: "hidden" }}>
-                              <Text fw={800} size="xs" lh={1.1} c="dark.9" truncate>{task.title}</Text>
-                              <Group gap={4}>
-                                <Text size="9px" fw={800} c="dimmed">W{task.week}</Text>
+                              <Text fw={900} size="xs" lh={1.2} c="dark.9" truncate style={{ letterSpacing: "-0.2px" }}>{task.title}</Text>
+                              <Group gap={4} mt={2}>
+                                <Text size="10px" fw={900} c="gray.5" style={{ letterSpacing: "-0.1px" }}>W{task.week}</Text>
                                 {ENABLE_SCORING && (
                                   <>
                                     <Divider orientation="vertical" h={8} />
@@ -1058,8 +1088,9 @@ export default function MahasiswaDashboard() {
                             radius="md"
                             variant="filled"
                             color="teal.6"
+                            style={{ boxShadow: "0 4px 10px rgba(16, 185, 129, 0.2)" }}
                           >
-                            <IconCheck size={14} stroke={3} />
+                            <IconCheck size={14} stroke={3.5} />
                           </ActionIcon>
                         </Group>
                       </Box>
@@ -1069,11 +1100,12 @@ export default function MahasiswaDashboard() {
                         variant="subtle"
                         color="gray"
                         size="compact-xs"
-                        h={20}
+                        h={24}
                         radius="xl"
                         onClick={() => toggleExpand(catId)}
+                        style={{ alignSelf: 'center' }}
                       >
-                        <Text size="10px" fw={900}>{isExpanded ? "Sembunyikan" : `+${tasks.length - 1} lainnya`}</Text>
+                        <Text size="10px" fw={900} c="gray.5">{isExpanded ? "Sembunyikan" : `+${tasks.length - 1} lainnya`}</Text>
                       </Button>
                     )}
                   </Stack>
@@ -1156,67 +1188,172 @@ export default function MahasiswaDashboard() {
       <Modal
         opened={kalenderModal !== null}
         onClose={() => setKalenderModal(null)}
-        title={
-          <Group gap="xs">
-            <ThemeIcon variant="light" color="teal" radius="md">
-              <IconCalendar size={18} />
-            </ThemeIcon>
-            <Text fw={700} size="xl" c="gray.9" style={{ letterSpacing: "-0.5px" }}>
-              Agenda {kalenderModal?.date} {currentMonthName} {currentYear}
-            </Text>
-          </Group>
-        }
+        withCloseButton={false}
         centered
         radius={28}
         size="md"
-        padding="xl"
-        overlayProps={{ backgroundOpacity: 0.55, blur: 8 }}
+        padding={0}
+        overlayProps={{ backgroundOpacity: 0.55, blur: 12 }}
         styles={{
-          header: { backgroundColor: "transparent" },
           content: {
-            background: "rgba(255, 255, 255, 0.95)",
-            backdropFilter: "blur(10px)",
-            boxShadow: "0 24px 48px -12px rgba(0, 0, 0, 0.18)"
+            background: "rgba(255, 255, 255, 0.98)",
+            boxShadow: "0 30px 60px -12px rgba(0, 0, 0, 0.25)",
+            border: "1px solid rgba(255, 255, 255, 0.8)",
+            overflow: "hidden"
           }
         }}
       >
         {kalenderModal && (
-          <Stack gap="md">
-            {kalenderModal.events.map((event, idx) => {
-              const typeColor = event.type === 'quiz' ? 'blue' : event.type === 'code' ? 'teal' : 'gray';
-              return (
-                <Paper
-                  key={idx}
-                  p="md"
-                  radius="16px"
-                  withBorder
+          <Box>
+            {/* Modal Header with Balanced Premium Gradient */}
+            <Box 
+              p="xl" 
+              style={{ 
+                background: "linear-gradient(135deg, #059669 0%, #1d4ed8 100%)", 
+                position: "relative",
+                paddingBottom: 40
+              }}
+            >
+              {/* Decorative shapes */}
+              <Box style={{ position: "absolute", top: -20, right: -20, width: 100, height: 100, borderRadius: "50%", background: "rgba(255, 255, 255, 0.15)", filter: "blur(20px)" }} />
+              
+              <Group justify="space-between" align="center" style={{ position: "relative", zIndex: 1 }}>
+                <Group gap="md" align="center">
+                  <ThemeIcon variant="white" color="teal" radius="md" size="lg">
+                    <IconCalendar size={20} />
+                  </ThemeIcon>
+                  <Title order={3} c="white" fw={900} style={{ letterSpacing: "-0.8px" }}>
+                    Agenda {kalenderModal.date} {currentMonthName} {currentYear}
+                  </Title>
+                </Group>
+                <ActionIcon 
+                  variant="white" 
+                  color="gray.2" 
+                  radius="xl" 
+                  size="lg" 
+                  onClick={() => setKalenderModal(null)}
+                  style={{ background: "rgba(255, 255, 255, 0.2)", border: "none" }}
+                >
+                  <IconX size={18} color="white" />
+                </ActionIcon>
+              </Group>
+            </Box>
+
+            {/* Modal Body */}
+            <Box 
+              p="xl" 
+              style={{ 
+                marginTop: -25, 
+                backgroundColor: "white", 
+                borderRadius: "32px 32px 0 0",
+                position: "relative",
+                zIndex: 2,
+                minHeight: 200
+              }}
+            >
+              <Stack gap="md">
+                {kalenderModal.events.length > 0 ? (
+                  kalenderModal.events.map((event, idx) => {
+                    const isQuiz = event.type === 'quiz';
+                    const isCode = event.type === 'code';
+                    const mainColor = isQuiz ? 'blue' : isCode ? 'teal' : 'orange';
+                    const Icon = isQuiz ? IconQuestionMark : isCode ? IconCode : IconBook2;
+
+                    return (
+                      <Paper
+                        key={idx}
+                        p="md"
+                        radius="20px"
+                        withBorder
+                        style={{
+                          backgroundColor: "#f8fafc",
+                          borderColor: "#f1f5f9",
+                          transition: "all 0.2s ease",
+                          cursor: "pointer"
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.backgroundColor = "white";
+                          e.currentTarget.style.borderColor = `var(--mantine-color-${mainColor}-3)`;
+                          e.currentTarget.style.boxShadow = "0 10px 20px rgba(0,0,0,0.04)";
+                          e.currentTarget.style.transform = "translateY(-2px)";
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.backgroundColor = "#f8fafc";
+                          e.currentTarget.style.borderColor = "#f1f5f9";
+                          e.currentTarget.style.boxShadow = "none";
+                          e.currentTarget.style.transform = "none";
+                        }}
+                        onClick={() => {
+                          setKalenderModal(null);
+                          handleTaskAction(event);
+                        }}
+                      >
+                        <Group wrap="nowrap" gap="md">
+                          <ThemeIcon size={40} radius="12px" variant="light" color={mainColor} style={{ background: `var(--mantine-color-${mainColor}-1)` }}>
+                            <Icon size={20} stroke={2.5} />
+                          </ThemeIcon>
+                          
+                          <Stack gap={2} style={{ flex: 1 }}>
+                            <Group justify="space-between" wrap="nowrap">
+                              <Badge 
+                                size="xs" 
+                                variant="outline" 
+                                color={mainColor} 
+                                fw={900} 
+                                style={{ borderStyle: 'dashed' }}
+                              >
+                                {isQuiz ? 'KUIS' : isCode ? 'CODING' : 'MATERI'} WEEK {event.week || '-'}
+                              </Badge>
+                              {event.isDone && (
+                                <Badge size="xs" variant="filled" color="teal" radius="sm">SELESAI</Badge>
+                              )}
+                            </Group>
+                            
+                            <Text fw={900} size="md" c="dark.9" lh={1.2} mt={2}>{event.label}</Text>
+                            
+                            {event.deadlineISO && (
+                              <Group gap={4} mt={4}>
+                                <Text size="11px" fw={700} c="red.6" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                                  <IconBolt size={12} fill="currentColor" />
+                                  Deadline: {dayjs(event.deadlineISO).format('D MMM, HH:mm')}
+                                </Text>
+                              </Group>
+                            )}
+                          </Stack>
+                        </Group>
+                      </Paper>
+                    );
+                  })
+                ) : (
+                  <Center py="xl">
+                    <Stack align="center" gap="xs">
+                      <ThemeIcon size={60} radius="xl" variant="light" color="gray">
+                        <IconInfoCircle size={30} />
+                      </ThemeIcon>
+                      <Text c="dimmed" fw={700}>Tidak ada agenda hari ini</Text>
+                    </Stack>
+                  </Center>
+                )}
+
+                <Button 
+                  fullWidth 
+                  variant="light" 
+                  color="teal" 
+                  radius="xl" 
+                  size="md" 
+                  mt="md"
+                  fw={900}
+                  onClick={() => setKalenderModal(null)}
                   style={{
-                    backgroundColor: '#f8fafc',
-                    borderColor: '#e2e8f0'
+                    backgroundColor: "rgba(16, 185, 129, 0.1)",
+                    color: "#059669"
                   }}
                 >
-                  <Stack gap="xs">
-                    <Group justify="space-between" align="center">
-                      <Badge size="xs" variant="filled" color={typeColor} styles={{ label: { fontWeight: 800 } }}>
-                        {(event.type === 'quiz' ? 'QUIZ' : event.type === 'code' ? 'CODING TASK' : (event.type || '')).toUpperCase()} WEEK {event.week || '-'}
-                      </Badge>
-                      {event.isDone && <Badge size="xs" variant="filled" color="teal">SELESAI</Badge>}
-                    </Group>
-
-                    <Text fw={800} size="md" c="dark.9">{event.label}</Text>
-
-                    {event.deadlineISO && (
-                      <Stack gap={2}>
-                        <Text size="xs" c="gray.6">
-                          Deadline: <Text span fw={800} c="dark.8">{dayjs(event.deadlineISO).format('D MMM YYYY, HH:mm')}</Text>
-                        </Text>
-                      </Stack>
-                    )}
-                  </Stack>
-                </Paper>
-              );
-            })}
-          </Stack>
+                  Tutup
+                </Button>
+              </Stack>
+            </Box>
+          </Box>
         )}
       </Modal>
 
@@ -1296,7 +1433,9 @@ export default function MahasiswaDashboard() {
                   ) : (
                     <Paper p="md" radius="xl" style={{ border: `1px solid var(--mantine-color-${mainColor}-2)`, backgroundColor: isCode ? "#f0fdf4" : "#eff6ff" }}>
                       <Stack gap={4} align="center" justify="center">
-                        <Text size="11px" fw={900} c={`${mainColor}.7`} tt="uppercase">NILAI DIPEROLEH</Text>
+                        <Text size="11px" fw={900} c={`${mainColor}.7`} tt="uppercase">
+                          {isCode ? "SOAL DIKERJAKAN" : "NILAI DIPEROLEH"}
+                        </Text>
                         <Text fw={900} size={48} lh={1} c={`${mainColor}.6`}>{scoreDisplay}</Text>
                       </Stack>
                     </Paper>
@@ -1505,14 +1644,41 @@ export default function MahasiswaDashboard() {
               {/* Body Area */}
               <Box p="xl" bg="white">
                 <Stack gap="xl">
-                  {/* Status Box */}
+                  {/* Status Box with Progress */}
                   <Center py="lg">
-                    <Stack align="center" gap={4}>
-                      <ThemeIcon size={64} radius="50%" color="gray.2" variant="filled">
-                        <IconCalendar size={32} color="gray" />
-                      </ThemeIcon>
-                      <Text fw={700} c="gray.6" mt="xs">Belum Dikerjakan</Text>
-                    </Stack>
+                    {isCode && selectedTask.completedQuestions > 0 ? (
+                      <Stack align="center" gap={8}>
+                        <RingProgress
+                          size={120}
+                          thickness={12}
+                          roundCaps
+                          label={
+                            <Center>
+                              <Text fw={900} size="xl" c="teal.6">
+                                {Math.round((selectedTask.completedQuestions / (selectedTask.totalQuestions || 1)) * 100)}%
+                              </Text>
+                            </Center>
+                          }
+                          sections={[
+                            { value: (selectedTask.completedQuestions / (selectedTask.totalQuestions || 1)) * 100, color: 'teal.5' },
+                          ]}
+                        />
+                        <Stack gap={0} align="center">
+                          <Text fw={900} c="teal.7" size="md">Dalam Proses</Text>
+                          <Text size="xs" fw={700} c="gray.5" tt="uppercase">SOAL DIKERJAKAN: {selectedTask.completedQuestions}/{selectedTask.totalQuestions}</Text>
+                        </Stack>
+                      </Stack>
+                    ) : (
+                      <Stack align="center" gap={4}>
+                        <ThemeIcon size={64} radius="50%" color="gray.1" variant="filled">
+                          <IconCalendar size={32} color="#94a3b8" />
+                        </ThemeIcon>
+                        <Text fw={900} c="gray.5" mt="xs" tt="uppercase" ls={0.5}>Belum Dikerjakan</Text>
+                        {isCode && selectedTask.totalQuestions && (
+                          <Text size="xs" fw={700} c="gray.4">{selectedTask.totalQuestions} Soal Tersedia</Text>
+                        )}
+                      </Stack>
+                    )}
                   </Center>
 
                   {/* Informasi Aktivitas */}
@@ -1527,7 +1693,9 @@ export default function MahasiswaDashboard() {
                       )}
                       <Group justify="space-between">
                         <Text size="sm" c="gray.6">Status</Text>
-                        <Badge size="sm" variant="light" color="red">BELUM SELESAI</Badge>
+                        <Badge size="sm" variant="light" color={isCode && selectedTask.completedQuestions > 0 ? "blue" : "red"}>
+                          {isCode && selectedTask.completedQuestions > 0 ? "DALAM PROSES" : "BELUM SELESAI"}
+                        </Badge>
                       </Group>
                       {(selectedTask.deadlineDate || selectedTask.deadlineISO || selectedTask.deadline) && (
                         <Group justify="space-between">
@@ -1545,12 +1713,13 @@ export default function MahasiswaDashboard() {
                     variant="filled"
                     color={mainColor}
                     size="md"
-                    fw={700}
+                    fw={900}
                     onClick={() => {
                       setTaskDetailModal(false);
-                      if (!isDone) {
-                        handleTaskAction(selectedTask);
-                      }
+                      startWorking(selectedTask);
+                    }}
+                    style={{
+                      boxShadow: `0 8px 20px var(--mantine-color-${mainColor}-2)`
                     }}
                   >
                     Mulai Kerjakan
