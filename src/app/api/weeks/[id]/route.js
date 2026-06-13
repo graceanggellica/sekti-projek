@@ -62,17 +62,30 @@ export async function GET(request, { params }) {
     }
 
     let quizSchedule = null;
-    if (week.quiz && currentUser?.kelas) {
-      const schedule = await prisma.quizSchedule.findFirst({
-        where: {
-          quizId: week.quiz.id,
-          className: currentUser.kelas,
-        },
-        select: {
-          start_time: true,
-          deadline: true,
-        },
-      });
+    if (week.quiz) {
+      let schedule = null;
+      if (currentUser?.kelas) {
+        schedule = await prisma.quizSchedule.findFirst({
+          where: {
+            quizId: week.quiz.id,
+            className: currentUser.kelas,
+          },
+          select: {
+            start_time: true,
+            deadline: true,
+          },
+        });
+      }
+      // Fallback: ambil schedule tanpa filter kelas jika tidak ditemukan
+      if (!schedule) {
+        schedule = await prisma.quizSchedule.findFirst({
+          where: { quizId: week.quiz.id },
+          select: {
+            start_time: true,
+            deadline: true,
+          },
+        });
+      }
 
       if (schedule) {
         quizSchedule = {

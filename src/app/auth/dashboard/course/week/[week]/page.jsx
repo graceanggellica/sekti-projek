@@ -226,6 +226,8 @@ export default function WeekPage() {
   const deadlineDate = quizSchedule.deadline ? new Date(quizSchedule.deadline) : null;
   const isBeforeStart = Boolean(startTime && now < startTime);
   const isAfterEnd = Boolean(deadlineDate && now > deadlineDate);
+  // Safety: re-compute deadline check directly for the retake button (in case isAfterEnd was stale)
+  const quizDeadlinePassed = quizSchedule.deadline ? new Date() > new Date(quizSchedule.deadline) : false;
 
   const codingTaskDeadlineDate = codingTaskDeadline ? new Date(codingTaskDeadline) : null;
   const isCodingTaskLate = Boolean(codingTaskDeadlineDate && now > codingTaskDeadlineDate);
@@ -373,7 +375,7 @@ export default function WeekPage() {
             <Progress value={progress} size="md" color={progress >= 100 ? "teal" : "violet"} radius="xl" mb="md" style={{ height: 8, background: "#f1f3f5" }} />
             <Box mt="auto">
               <Button component={Link} href={`/auth/dashboard/course/${intro.slug}`} size="xs" radius="xl" color={progress >= 100 ? "teal" : "violet"} variant="outline" leftSection={<IconBook size={14} />} fullWidth disabled={!intro.slug} onClick={() => track(`week-page#material-btn-${intro.slug}`, `Buka Materi: ${intro.title}`)} style={{ fontWeight: 800, transition: "all 0.2s ease", borderWidth: 2 }} onMouseEnter={(e) => e.currentTarget.style.transform = "scale(1.02)"} onMouseLeave={(e) => e.currentTarget.style.transform = "scale(1)"}>
-                {progress >= 100 ? "Pelajari Ulang" : "Lanjutkan Materi Terakhir"}
+                {progress >= 100 ? "Pelajari Ulang" : progress > 0 ? "Lanjutkan Materi Terakhir" : "Mulai Materi"}
               </Button>
             </Box>
           </Card>
@@ -564,8 +566,11 @@ export default function WeekPage() {
                 <Stack w="100%" gap="xs" mt="sm">
                   <Group grow gap="md">
                     <Button radius="xl" size="md" variant="light" color="blue" onClick={() => { openReview({ ...quizMeta, userAnswers: quiz.userAnswers }); setShowScore(false); }}>Pembahasan</Button>
-                    {(quiz.score < 70 && quiz.attemptCount < 3) && (
+                    {(quiz.score < 70 && quiz.attemptCount < 3 && !isAfterEnd && !quizDeadlinePassed) && (
                       <Button radius="xl" size="md" color="orange" component={Link} href={`/auth/dashboard/quiz/${quizMeta.id}`} leftSection={<IconAlertCircle size={18} />}>Ulangi Kuis</Button>
+                    )}
+                    {(quiz.score < 70 && quiz.attemptCount < 3 && (isAfterEnd || quizDeadlinePassed)) && (
+                      <Button radius="xl" size="md" color="gray" variant="light" disabled leftSection={<IconAlertCircle size={18} />}>Kuis Sudah Ditutup</Button>
                     )}
                   </Group>
                   <Button fullWidth radius="xl" size="md" variant="gradient" gradient={{ from: "teal", to: "green" }} onClick={() => setShowScore(false)}>Selesai</Button>

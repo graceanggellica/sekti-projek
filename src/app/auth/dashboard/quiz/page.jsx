@@ -7,10 +7,10 @@ import { useEffect, useState, useRef } from "react";
 import { useXapiTracking } from "@/hooks/useXapiTracking";
 import { ThemeIcon } from "@mantine/core";
 import { useMantineTheme } from "@mantine/core"; // Impor hook untuk tema
-import { 
-  IconHistory, IconSchool, IconEye, IconPlayerPlay, 
-  IconCalendarEvent, IconCalendarDue, IconLock, IconCircleX, 
-  IconCheck, IconInfoCircle, IconAlertCircle, IconStar 
+import {
+  IconHistory, IconSchool, IconEye, IconPlayerPlay,
+  IconCalendarEvent, IconCalendarDue, IconLock, IconCircleX,
+  IconCheck, IconInfoCircle, IconAlertCircle, IconStar
 } from "@tabler/icons-react";
 
 export default function QuizPage() {
@@ -227,7 +227,7 @@ export default function QuizPage() {
           )}
         </Box>
 
-      {/* ✨ Perfect Score Star Rain Canvas */}
+        {/* ✨ Perfect Score Star Rain Canvas */}
         <canvas
           ref={canvasRef}
           style={{
@@ -241,68 +241,69 @@ export default function QuizPage() {
         />
 
         {showingScore && (
-        <Box
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 2000,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: "rgba(15, 23, 42, 0.8)",
-            backdropFilter: "blur(8px)",
-          }}
-          onClick={() => setShowingScore(null)}
-        >
-          <Card
-            shadow="xl"
-            padding={40}
-            radius={32}
-            onClick={(e) => e.stopPropagation()}
+          <Box
             style={{
-              width: "100%",
-              maxWidth: 400,
-              background: "white",
-              textAlign: "center",
-              overflow: "visible",
-              position: "relative"
+              position: "fixed",
+              inset: 0,
+              zIndex: 2000,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              backgroundColor: "rgba(15, 23, 42, 0.8)",
+              backdropFilter: "blur(8px)",
             }}
+            onClick={() => setShowingScore(null)}
           >
-            {/* Dekorasi Atas - Trophy + Arc Stars */}
-            {(() => {
-              const score = typeof showingScore?.score === "number" ? showingScore.score : 0;
-              let starCount = 0;
-              if (score >= 90) starCount = 3;
-              else if (score >= 80) starCount = 2;
-              else if (score >= 70) starCount = 1;
+            <Card
+              shadow="xl"
+              padding={40}
+              radius={32}
+              onClick={(e) => e.stopPropagation()}
+              style={{
+                width: "100%",
+                maxWidth: 400,
+                background: "white",
+                textAlign: "center",
+                overflow: "visible",
+                position: "relative"
+              }}
+            >
+              {/* Dekorasi Atas - Trophy + Arc Stars */}
+              {(() => {
+                const score = typeof showingScore?.score === "number" ? showingScore.score : 0;
+                let starCount = 0;
+                if (score >= 90) starCount = 3;
+                else if (score >= 80) starCount = 2;
+                else if (score >= 70) starCount = 1;
 
-              // Container: 240x180px
-              // Trophy circle center: (120, 140) — 100px circle at bottom center
-              // Arc radius: 90px, 3 stars at 30° intervals above trophy
-              // Angles (screen coords, 0=right, clockwise): 270°=up, 210°=upper-left, 330°=upper-right
-              const cx = 120, cy = 140, r = 90;
-              const angles = [210, 270, 330]; // degrees, clockwise from right
-              const starSizes = [40, 48, 40]; // left, center, right
-              const starPositions = angles.map((deg, i) => {
-                const rad = (deg * Math.PI) / 180;
-                const halfSize = starSizes[i] / 2;
-                return {
-                  left: Math.round(cx + r * Math.cos(rad) - halfSize),
-                  top: Math.round(cy + r * Math.sin(rad) - halfSize),
-                };
-              });
+                // Container: 240x180px
+                // Trophy circle center: (120, 140) — 100px circle at bottom center
+                // Arc radius: 90px, 3 stars at 30° intervals above trophy
+                // Angles (screen coords, 0=right, clockwise): 270°=up, 210°=upper-left, 330°=upper-right
+                const cx = 120, cy = 140, r = 90;
+                const angles = [210, 270, 330]; // degrees, clockwise from right
+                const starSizes = [40, 48, 40]; // left, center, right
+                const starPositions = angles.map((deg, i) => {
+                  const rad = (deg * Math.PI) / 180;
+                  const halfSize = starSizes[i] / 2;
+                  return {
+                    left: Math.round(cx + r * Math.cos(rad) - halfSize),
+                    top: Math.round(cy + r * Math.sin(rad) - halfSize),
+                  };
+                });
 
-              return (
-                <Box style={{
-                  position: "absolute",
-                  top: -140,
-                  left: "50%",
-                  transform: "translateX(-50%)",
-                  width: 240,
-                  height: 190,
-                  pointerEvents: "none",
-                }}>
-                  <style dangerouslySetInnerHTML={{__html: `
+                return (
+                  <Box style={{
+                    position: "absolute",
+                    top: -140,
+                    left: "50%",
+                    transform: "translateX(-50%)",
+                    width: 240,
+                    height: 190,
+                    pointerEvents: "none",
+                  }}>
+                    <style dangerouslySetInnerHTML={{
+                      __html: `
                     @keyframes popStar {
                       0%   { transform: scale(0) rotate(-60deg); opacity: 0; }
                       60%  { transform: scale(1.4) rotate(15deg); opacity: 1; }
@@ -320,268 +321,288 @@ export default function QuizPage() {
                     }
                   `}} />
 
-                  {/* Stars in arc */}
-                  {starPositions.map((pos, idx) => {
-                    const isActive = (idx + 1) <= starCount;
-                    const popDelay = 0.1 + idx * 0.2;
-                    const twinkleDelay = popDelay + 0.7;
-                    return (
-                      <Box
-                        key={idx}
-                        className={isActive ? undefined : "star-inactive"}
-                        style={{
-                          position: "absolute",
-                          left: pos.left,
-                          top: pos.top,
-                          animation: isActive
-                            ? `popStar 0.6s cubic-bezier(0.34,1.56,0.64,1) ${popDelay}s forwards, twinkle 1.8s ease-in-out ${twinkleDelay}s infinite`
-                            : undefined,
-                          opacity: isActive ? 0 : undefined,
-                        }}
-                      >
-                        <IconStar
-                          size={starSizes[idx]}
-                          fill={isActive ? "#fbbf24" : "none"}
-                          color={isActive ? "#d97706" : "#cbd5e1"}
-                        />
-                      </Box>
-                    );
-                  })}
-
-                  {/* Trophy circle */}
-                  <Box style={{
-                    position: "absolute",
-                    bottom: 0,
-                    left: "50%",
-                    transform: "translateX(-50%)",
-                    backgroundColor: "#fbbf24",
-                    width: 100,
-                    height: 100,
-                    borderRadius: "50%",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    boxShadow: "0 10px 25px -5px rgba(251, 191, 36, 0.5)",
-                    border: "8px solid white",
-                  }}>
-                    <IconSchool size={48} color="white" />
-                  </Box>
-                </Box>
-              );
-            })()}
-
-            <Stack gap="xs" mt={80}>
-              <Text fw={900} size="xl" style={{ color: "#1e293b" }}>Selamat!</Text>
-              <Text size="sm" c="dimmed" fw={500}>Anda telah menyelesaikan kuis</Text>
-              <Text size="md" fw={700} c="blue.7" mb="xs">"{showingScore.title}"</Text>
-
-
-
-              <Box 
-                py={20} 
-                style={{ 
-                  borderRadius: 24, 
-                  background: "linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%)",
-                  border: "2px dashed #4ade80"
-                }}
-              >
-                <Text size="sm" fw={800} c="teal.8" tt="uppercase" letterSpacing={1}>Skor Akhir Anda</Text>
-                <Text style={{ fontSize: 80, fontWeight: 900, color: "#059669", lineHeight: 1.1 }}>
-                  {typeof showingScore.score === "number" ? showingScore.score : 0}
-                </Text>
-                <Text size="10px" c="teal.8" fw={600} mt={4} style={{ display: 'none' }}>Percobaan {showingScore.attemptCount} / 3</Text>
-              </Box>
-
-              {/* History Section - Displayed Directly */}
-              {scoreHistory.length > 0 && (
-                <Box w="100%" mt="md" style={{ display: 'none' }}>
-                  <Group justify="space-between" align="center" mb={4}>
-                    <Text size="xs" fw={700} c="dimmed">Riwayat Percobaan</Text>
-                    <Badge variant="light" color="teal" size="xs">
-                      {scoreHistory.length} Percobaan
-                    </Badge>
-                  </Group>
-                  <Divider mb="xs" />
-                  
-                  <Stack gap={4} style={{ maxHeight: 150, overflowY: 'auto', padding: '0 4px' }}>
-                    {scoreHistory.map((att, i) => {
-                      const dateStr = att.finished_at ? new Date(att.finished_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-';
-                      const dur = att.started_at && att.finished_at 
-                        ? Math.floor((new Date(att.finished_at) - new Date(att.started_at)) / 1000)
-                        : 0;
-                      const m = Math.floor(dur / 60);
-                      const s = dur % 60;
-                      
+                    {/* Stars in arc */}
+                    {starPositions.map((pos, idx) => {
+                      const isActive = (idx + 1) <= starCount;
+                      const popDelay = 0.1 + idx * 0.2;
+                      const twinkleDelay = popDelay + 0.7;
                       return (
-                        <Group key={att.id} justify="space-between" p="xs" style={{ borderBottom: '1px solid var(--mantine-color-gray-1)' }}>
-                          <Box style={{ textAlign: 'left' }}>
-                            <Text size="10px" fw={700}>Percobaan {scoreHistory.length - i}</Text>
-                            <Text size="9px" c="dimmed">{dateStr} • {m}m {s}s</Text>
-                          </Box>
-                          <Badge variant="light" color={att.score >= 70 ? "teal" : "orange"} size="xs">
-                            Skor: {att.score}
-                          </Badge>
-                        </Group>
+                        <Box
+                          key={idx}
+                          className={isActive ? undefined : "star-inactive"}
+                          style={{
+                            position: "absolute",
+                            left: pos.left,
+                            top: pos.top,
+                            animation: isActive
+                              ? `popStar 0.6s cubic-bezier(0.34,1.56,0.64,1) ${popDelay}s forwards, twinkle 1.8s ease-in-out ${twinkleDelay}s infinite`
+                              : undefined,
+                            opacity: isActive ? 0 : undefined,
+                          }}
+                        >
+                          <IconStar
+                            size={starSizes[idx]}
+                            fill={isActive ? "#fbbf24" : "none"}
+                            color={isActive ? "#d97706" : "#cbd5e1"}
+                          />
+                        </Box>
                       );
                     })}
-                  </Stack>
-                </Box>
-              )}
 
-              <Stack w="100%" gap="xs">
-                <Group grow gap="md">
-                  <Button 
-                    radius="xl" 
-                    size="md"
-                    variant="light"
-                    color="blue"
-                    onClick={() => {
-                      openReview(showingScore);
-                      setShowingScore(null);
-                    }}
-                  >
-                    Pembahasan
-                  </Button>
-                  
-                  {/* Retry button if failed and attempts < 3 */}
-                  {(showingScore.score < 70 && showingScore.attemptCount < 3) && (
+                    {/* Trophy circle */}
+                    <Box style={{
+                      position: "absolute",
+                      bottom: 0,
+                      left: "50%",
+                      transform: "translateX(-50%)",
+                      backgroundColor: "#fbbf24",
+                      width: 100,
+                      height: 100,
+                      borderRadius: "50%",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      boxShadow: "0 10px 25px -5px rgba(251, 191, 36, 0.5)",
+                      border: "8px solid white",
+                    }}>
+                      <IconSchool size={48} color="white" />
+                    </Box>
+                  </Box>
+                );
+              })()}
+
+              <Stack gap="xs" mt={80}>
+                <Text fw={900} size="xl" style={{ color: "#1e293b" }}>Selamat!</Text>
+                <Text size="sm" c="dimmed" fw={500}>Anda telah menyelesaikan kuis</Text>
+                <Text size="md" fw={700} c="blue.7" mb="xs">"{showingScore.title}"</Text>
+
+
+
+                <Box
+                  py={20}
+                  style={{
+                    borderRadius: 24,
+                    background: "linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%)",
+                    border: "2px dashed #4ade80"
+                  }}
+                >
+                  <Text size="sm" fw={800} c="teal.8" tt="uppercase" letterSpacing={1}>Skor Akhir Anda</Text>
+                  <Text style={{ fontSize: 80, fontWeight: 900, color: "#059669", lineHeight: 1.1 }}>
+                    {typeof showingScore.score === "number" ? showingScore.score : 0}
+                  </Text>
+                  <Text size="10px" c="teal.8" fw={600} mt={4} style={{ display: 'none' }}>Percobaan {showingScore.attemptCount} / 3</Text>
+                </Box>
+
+                {/* History Section - Displayed Directly */}
+                {scoreHistory.length > 0 && (
+                  <Box w="100%" mt="md" style={{ display: 'none' }}>
+                    <Group justify="space-between" align="center" mb={4}>
+                      <Text size="xs" fw={700} c="dimmed">Riwayat Percobaan</Text>
+                      <Badge variant="light" color="teal" size="xs">
+                        {scoreHistory.length} Percobaan
+                      </Badge>
+                    </Group>
+                    <Divider mb="xs" />
+
+                    <Stack gap={4} style={{ maxHeight: 150, overflowY: 'auto', padding: '0 4px' }}>
+                      {scoreHistory.map((att, i) => {
+                        const dateStr = att.finished_at ? new Date(att.finished_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-';
+                        const dur = att.started_at && att.finished_at
+                          ? Math.floor((new Date(att.finished_at) - new Date(att.started_at)) / 1000)
+                          : 0;
+                        const m = Math.floor(dur / 60);
+                        const s = dur % 60;
+
+                        return (
+                          <Group key={att.id} justify="space-between" p="xs" style={{ borderBottom: '1px solid var(--mantine-color-gray-1)' }}>
+                            <Box style={{ textAlign: 'left' }}>
+                              <Text size="10px" fw={700}>Percobaan {scoreHistory.length - i}</Text>
+                              <Text size="9px" c="dimmed">{dateStr} • {m}m {s}s</Text>
+                            </Box>
+                            <Badge variant="light" color={att.score >= 70 ? "teal" : "orange"} size="xs">
+                              Skor: {att.score}
+                            </Badge>
+                          </Group>
+                        );
+                      })}
+                    </Stack>
+                  </Box>
+                )}
+
+                <Stack w="100%" gap="xs">
+                  <Group grow gap="md">
                     <Button
                       radius="xl"
                       size="md"
-                      color="orange"
+                      variant="light"
+                      color="blue"
                       onClick={() => {
-                        startQuiz(showingScore);
+                        openReview(showingScore);
                         setShowingScore(null);
                       }}
-                      leftSection={<IconAlertCircle size={18} />}
                     >
-                      Ulangi Kuis
+                      Pembahasan
                     </Button>
-                  )}
-                </Group>
 
-                <Button 
-                  fullWidth
-                  radius="xl" 
-                  size="md"
-                  variant="gradient"
-                  gradient={{ from: 'teal', to: 'green' }}
-                  onClick={() => setShowingScore(null)}
-                >
-                  Selesai
-                </Button>
-              </Stack>
-            </Stack>
-          </Card>
-        </Box>
-      )}
+                    {/* Retry button if failed and attempts < 3 */}
+                    {(() => {
+                      const quizDeadlinePassed = showingScore.deadline ? new Date() > new Date(showingScore.deadline) : false;
+                      if (showingScore.score < 70 && showingScore.attemptCount < 3 && !quizDeadlinePassed) {
+                        return (
+                          <Button
+                            radius="xl"
+                            size="md"
+                            color="orange"
+                            onClick={() => {
+                              startQuiz(showingScore);
+                              setShowingScore(null);
+                            }}
+                            leftSection={<IconAlertCircle size={18} />}
+                          >
+                            Ulangi Kuis
+                          </Button>
+                        );
+                      }
+                      if (showingScore.score < 70 && showingScore.attemptCount < 3 && quizDeadlinePassed) {
+                        return (
+                          <Button
+                            radius="xl"
+                            size="md"
+                            color="gray"
+                            variant="light"
+                            disabled
+                            leftSection={<IconAlertCircle size={18} />}
+                          >
+                            Kuis Ditutup
+                          </Button>
+                        );
+                      }
+                      return null;
+                    })()}
+                  </Group>
 
-      {/* Modal Pembahasan */}
-      <Modal
-        opened={!!reviewingQuiz}
-        onClose={() => {
-          setReviewingQuiz(null);
-          setReviewData(null);
-        }}
-        title={
-          <Group gap="sm" py={4}>
-            <ThemeIcon color="blue" variant="filled" radius="xl" size="lg">
-              <IconInfoCircle size={20} />
-            </ThemeIcon>
-            <Box>
-              <Text fw={800} size="lg" style={{ letterSpacing: -0.5 }}>Pembahasan Kuis</Text>
-              <Text size="xs" c="dimmed" fw={500}>{reviewingQuiz?.title}</Text>
-            </Box>
-          </Group>
-        }
-        size="70%"
-        radius={32}
-        yOffset={100}
-        styles={{
-          header: { 
-            borderBottom: '1px solid var(--mantine-color-gray-2)', 
-            marginBottom: '32px', 
-            padding: '24px 32px' 
-          },
-          body: { 
-            padding: '0 32px 32px 32px'
-          }
-        }}
-      >
-        <LoadingOverlay visible={loadingReview} />
-        {reviewData && (
-          <Stack gap="md">
-            <Alert color="blue" variant="light" radius="md">
-              <Text size="xs">
-                Berikut adalah daftar pertanyaan beserta kunci jawaban yang benar. Gunakan ini untuk meninjau kembali materi yang telah Anda kerjakan.
-              </Text>
-            </Alert>
-            
-            {reviewData.questions.map((q, idx) => (
-              <Paper key={q.id} withBorder p="md" radius="md">
-                <Group justify="space-between" mb="xs">
-                  <Badge variant="filled" color="gray" size="sm">Soal {idx + 1}</Badge>
-                </Group>
-                <Text fw={600} mb="md">{q.question_text}</Text>
-                
-                <Stack gap="xs">
-                  {q.answers.map((ans) => {
-                    const userAns = Array.isArray(reviewingQuiz?.userAnswers) 
-                      ? reviewingQuiz.userAnswers.find(ua => String(ua.question_id) === String(q.id))
-                      : null;
-                    const isUserPick = userAns && String(userAns.answer_id) === String(ans.id);
-                    const isCorrect = ans.is_correct;
-                    
-                    let borderColor = 'var(--mantine-color-gray-2)';
-                    let bgColor = 'transparent';
-                    if (isCorrect) {
-                      borderColor = 'var(--mantine-color-teal-4)';
-                      bgColor = 'var(--mantine-color-teal-0)';
-                    } else if (isUserPick && !isCorrect) {
-                      borderColor = 'var(--mantine-color-red-4)';
-                      bgColor = 'var(--mantine-color-red-0)';
-                    }
-
-                    return (
-                      <Box 
-                        key={ans.id} 
-                        p="xs" 
-                        style={{ 
-                          borderRadius: '8px',
-                          border: `1px solid ${borderColor}`,
-                          backgroundColor: bgColor,
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '12px'
-                        }}
-                      >
-                        {isCorrect ? (
-                          <ThemeIcon color="teal" size="sm" radius="xl">
-                            <IconCheck size={12} />
-                          </ThemeIcon>
-                        ) : isUserPick ? (
-                          <ThemeIcon color="red" size="sm" radius="xl">
-                            <IconAlertCircle size={12} />
-                          </ThemeIcon>
-                        ) : (
-                          <Box style={{ width: 20, height: 20, borderRadius: '50%', border: '2px solid var(--mantine-color-gray-3)' }} />
-                        )}
-                        <Text size="sm" c={isCorrect ? "teal.9" : isUserPick ? "red.9" : "dimmed"} fw={isCorrect || isUserPick ? 700 : 400}>
-                          {ans.answer_text}
-                        </Text>
-                      </Box>
-                    );
-                  })}
+                  <Button
+                    fullWidth
+                    radius="xl"
+                    size="md"
+                    variant="gradient"
+                    gradient={{ from: 'teal', to: 'green' }}
+                    onClick={() => setShowingScore(null)}
+                  >
+                    Selesai
+                  </Button>
                 </Stack>
-              </Paper>
-            ))}
-            
-            <Button fullWidth mt="md" radius="md" onClick={() => setReviewingQuiz(null)}>
-              Tutup Pembahasan
-            </Button>
-          </Stack>
+              </Stack>
+            </Card>
+          </Box>
         )}
-      </Modal>
+
+        {/* Modal Pembahasan */}
+        <Modal
+          opened={!!reviewingQuiz}
+          onClose={() => {
+            setReviewingQuiz(null);
+            setReviewData(null);
+          }}
+          title={
+            <Group gap="sm" py={4}>
+              <ThemeIcon color="blue" variant="filled" radius="xl" size="lg">
+                <IconInfoCircle size={20} />
+              </ThemeIcon>
+              <Box>
+                <Text fw={800} size="lg" style={{ letterSpacing: -0.5 }}>Pembahasan Kuis</Text>
+                <Text size="xs" c="dimmed" fw={500}>{reviewingQuiz?.title}</Text>
+              </Box>
+            </Group>
+          }
+          size="70%"
+          radius={32}
+          yOffset={100}
+          styles={{
+            header: {
+              borderBottom: '1px solid var(--mantine-color-gray-2)',
+              marginBottom: '32px',
+              padding: '24px 32px'
+            },
+            body: {
+              padding: '0 32px 32px 32px'
+            }
+          }}
+        >
+          <LoadingOverlay visible={loadingReview} />
+          {reviewData && (
+            <Stack gap="md">
+              <Alert color="blue" variant="light" radius="md">
+                <Text size="xs">
+                  Berikut adalah daftar pertanyaan beserta kunci jawaban yang benar. Gunakan ini untuk meninjau kembali materi yang telah Anda kerjakan.
+                </Text>
+              </Alert>
+
+              {reviewData.questions.map((q, idx) => (
+                <Paper key={q.id} withBorder p="md" radius="md">
+                  <Group justify="space-between" mb="xs">
+                    <Badge variant="filled" color="gray" size="sm">Soal {idx + 1}</Badge>
+                  </Group>
+                  <Text fw={600} mb="md">{q.question_text}</Text>
+
+                  <Stack gap="xs">
+                    {q.answers.map((ans) => {
+                      const userAns = Array.isArray(reviewingQuiz?.userAnswers)
+                        ? reviewingQuiz.userAnswers.find(ua => String(ua.question_id) === String(q.id))
+                        : null;
+                      const isUserPick = userAns && String(userAns.answer_id) === String(ans.id);
+                      const isCorrect = ans.is_correct;
+
+                      let borderColor = 'var(--mantine-color-gray-2)';
+                      let bgColor = 'transparent';
+                      if (isCorrect) {
+                        borderColor = 'var(--mantine-color-teal-4)';
+                        bgColor = 'var(--mantine-color-teal-0)';
+                      } else if (isUserPick && !isCorrect) {
+                        borderColor = 'var(--mantine-color-red-4)';
+                        bgColor = 'var(--mantine-color-red-0)';
+                      }
+
+                      return (
+                        <Box
+                          key={ans.id}
+                          p="xs"
+                          style={{
+                            borderRadius: '8px',
+                            border: `1px solid ${borderColor}`,
+                            backgroundColor: bgColor,
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '12px'
+                          }}
+                        >
+                          {isCorrect ? (
+                            <ThemeIcon color="teal" size="sm" radius="xl">
+                              <IconCheck size={12} />
+                            </ThemeIcon>
+                          ) : isUserPick ? (
+                            <ThemeIcon color="red" size="sm" radius="xl">
+                              <IconAlertCircle size={12} />
+                            </ThemeIcon>
+                          ) : (
+                            <Box style={{ width: 20, height: 20, borderRadius: '50%', border: '2px solid var(--mantine-color-gray-3)' }} />
+                          )}
+                          <Text size="sm" c={isCorrect ? "teal.9" : isUserPick ? "red.9" : "dimmed"} fw={isCorrect || isUserPick ? 700 : 400}>
+                            {ans.answer_text}
+                          </Text>
+                        </Box>
+                      );
+                    })}
+                  </Stack>
+                </Paper>
+              ))}
+
+              <Button fullWidth mt="md" radius="md" onClick={() => setReviewingQuiz(null)}>
+                Tutup Pembahasan
+              </Button>
+            </Stack>
+          )}
+        </Modal>
       </Container>
     </Box>
   );
