@@ -565,7 +565,7 @@ export default function WeekPage() {
                 )}
                 <Stack w="100%" gap="xs" mt="sm">
                   <Group grow gap="md">
-                    <Button radius="xl" size="md" variant="light" color="blue" onClick={() => { openReview({ ...quizMeta, userAnswers: quiz.userAnswers }); setShowScore(false); }}>Pembahasan</Button>
+                    <Button radius="xl" size="md" variant="light" color="blue" style={{ display: 'none' }} onClick={() => { openReview({ ...quizMeta, userAnswers: quiz.userAnswers }); setShowScore(false); }}>Pembahasan</Button>
                     {(quiz.score < 70 && quiz.attemptCount < 3 && !isAfterEnd && !quizDeadlinePassed) && (
                       <Button radius="xl" size="md" color="orange" component={Link} href={`/auth/dashboard/quiz/${quizMeta.id}`} leftSection={<IconAlertCircle size={18} />}>Ulangi Kuis</Button>
                     )}

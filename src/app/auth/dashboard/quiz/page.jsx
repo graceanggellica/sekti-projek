@@ -436,6 +436,7 @@ export default function QuizPage() {
                       size="md"
                       variant="light"
                       color="blue"
+                      style={{ display: 'none' }}
                       onClick={() => {
                         openReview(showingScore);
                         setShowingScore(null);
