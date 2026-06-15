@@ -12,7 +12,7 @@ function getOpenAIClient() {
   return openai;
 }
 
-const GLOT_API_URL = "http://glot.riset.web.id:8088/run";
+const GLOT_API_URL = process.env.GLOT_API_URL || "https://compile.sekti.web.id/run";
 const GLOT_ACCESS_TOKEN = process.env.GLOT_ACCESS_TOKEN || "tokensaya";
 
 /**

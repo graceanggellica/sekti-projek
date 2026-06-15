@@ -1,7 +1,7 @@
 // src/app/api/glot/run/route.js
 import { NextResponse } from "next/server";
 
-const GLOT_API_URL = "http://glot.riset.web.id:8088/run";
+const GLOT_API_URL = process.env.GLOT_API_URL || "https://compile.sekti.web.id/run";
 const testCases = [
   { input: "2 3", expected: "5" },
   { input: "5 5", expected: "10" },
