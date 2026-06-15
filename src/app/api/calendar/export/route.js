@@ -86,8 +86,8 @@ export async function GET(request) {
       prisma.userQuizAttempt.findMany({
         where: { user_id: userId, status: "SUBMITTED" }
       }),
-      prisma.gamificationQuizRecord.findMany({ where: { user_id: userId } }),
-      prisma.gamificationCodingRecord.findMany({ where: { user_id: userId } }),
+      prisma.gamification_quiz_records.findMany({ where: { user_id: userId } }),
+      prisma.gamification_coding_records.findMany({ where: { user_id: userId } }),
       prisma.week.findMany({
         include: { codingTaskDefinition: { select: { id: true } } }
       })
