@@ -239,3 +239,4 @@ export async function saveXapiStatements(statements: XapiStatement[], sessionId?
 
   return normalized.map((stmt) => stmt.id);
 }
+

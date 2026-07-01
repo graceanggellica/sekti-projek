@@ -8,3 +8,4 @@ export const ROLES = {
 export const checkRole = (userRole, allowedRoles) => {
   return allowedRoles.includes(userRole);
 };
+

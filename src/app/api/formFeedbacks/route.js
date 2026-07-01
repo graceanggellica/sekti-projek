@@ -66,3 +66,4 @@ export async function GET(req) {
     return Response.json({ error: err?.message || "Gagal mengambil form link" }, { status: 500 });
   }
 }
+

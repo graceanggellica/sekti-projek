@@ -1,4 +1,4 @@
-﻿import { useMemo } from "react";
+import { useMemo } from "react";
 
 export function useQuizChartsData(students = []) {
   const classAggregates = useMemo(() => {
@@ -57,3 +57,4 @@ export function useQuizChartsData(students = []) {
 
   return { classAggregates, statusBreakdown };
 }
+

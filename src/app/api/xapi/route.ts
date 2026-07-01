@@ -42,3 +42,4 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(detail ? { error: "Terjadi kesalahan pada server", detail } : { error: "Terjadi kesalahan pada server" }, { status: 500 });
   }
 }
+

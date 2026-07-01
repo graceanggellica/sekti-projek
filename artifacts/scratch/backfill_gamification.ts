@@ -17,7 +17,7 @@ async function backfill() {
 
   for (const attempt of attempts) {
     // Check if record already exists to avoid duplicates
-    const existing = await prisma.gamificationQuizRecord.findFirst({
+    const existing = await prisma.gamification_quiz_records.findFirst({
       where: { 
         user_id: attempt.user_id,
         quiz_id: attempt.quiz_id
@@ -38,7 +38,7 @@ async function backfill() {
         }
       }
 
-      await prisma.gamificationQuizRecord.create({
+      await prisma.gamification_quiz_records.create({
         data: {
           user_id: attempt.user_id,
           quiz_id: attempt.quiz_id,
@@ -96,7 +96,7 @@ async function backfill() {
   console.log(`Recalculating XP for ${users.length} users...`);
 
   for (const user of users) {
-    const quizRecords = await prisma.gamificationQuizRecord.findMany({ where: { user_id: user.id } });
+    const quizRecords = await prisma.gamification_quiz_records.findMany({ where: { user_id: user.id } });
     const codingRecords = await prisma.gamificationCodingRecord.findMany({ where: { user_id: user.id } });
 
     const codingScoreSum = codingRecords.reduce((acc, r) => acc + r.total_score, 0);
@@ -136,3 +136,5 @@ async function backfill() {
 backfill()
   .catch(console.error)
   .finally(() => prisma.$disconnect());
+
+

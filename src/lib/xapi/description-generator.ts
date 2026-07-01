@@ -1,4 +1,4 @@
-﻿// src/lib/xapi/description-generator.ts
+// src/lib/xapi/description-generator.ts
 
 import { XAPI_VERBS } from "@/lib/xapi-constants";
 
@@ -211,3 +211,4 @@ export function generateDetailedDescription(statement: any): string {
     }
   }
 }
+

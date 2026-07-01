@@ -55,3 +55,4 @@ export function useCodingTaskProgress(slugOrId) {
 
   return { taskDefinition, studentProgress, statistics, loading, error };
 }
+

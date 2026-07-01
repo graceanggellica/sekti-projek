@@ -1,4 +1,4 @@
-﻿import { useMemo } from "react";
+import { useMemo } from "react";
 
 export function useMaterialCharts(students = []) {
   const classAggregates = useMemo(() => {
@@ -47,3 +47,4 @@ export function useMaterialCharts(students = []) {
 
   return { classAggregates, totalCompletion };
 }
+

@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 export function useQuizProgress(slug, quizId) {
   const [quiz, setQuiz] = useState(null);
@@ -58,3 +58,4 @@ export function useQuizProgress(slug, quizId) {
 
   return { quiz, students, statistics, loading, error };
 }
+

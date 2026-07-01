@@ -30,3 +30,4 @@ export async function POST(req) {
         return new Response(JSON.stringify({ valid: false, message: "Terjadi kesalahan server" }), { status: 500 });
     }
 }
+

@@ -60,3 +60,4 @@ export function clearXapiSessionId() {
     window.localStorage.removeItem(SESSION_STORAGE_KEY);
   } catch {}
 }
+

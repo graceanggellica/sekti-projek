@@ -135,3 +135,4 @@ export function useWorkspaceLayout({ sendEvent, allowCopyPaste = false }) {
     blockAiTextareaCopyPaste,
   };
 }
+

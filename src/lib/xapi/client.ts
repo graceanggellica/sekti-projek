@@ -39,3 +39,4 @@ export function sendXapiStatement(statements: Omit<XapiStatement, "id" | "timest
     // Abaikan semua error sinkron
   }
 }
+

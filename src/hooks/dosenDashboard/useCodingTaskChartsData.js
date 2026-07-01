@@ -47,3 +47,4 @@ export function useCodingTaskChartsData(studentProgress = []) {
 
   return { progressByClass, statusBreakdown };
 }
+

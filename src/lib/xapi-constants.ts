@@ -28,3 +28,4 @@ export const XAPI_VERBS = {
   requested: "http://id.tincanapi.com/verb/requested",
   registered: "http://adlnet.gov/expapi/verbs/registered",
 } as const;
+

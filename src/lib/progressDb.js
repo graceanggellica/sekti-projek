@@ -59,3 +59,4 @@ export async function insertQuizAttempt(quizId, { status = 'completed', score = 
     return { error: e?.message || 'unknown_error' };
   }
 }
+

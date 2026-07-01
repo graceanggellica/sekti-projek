@@ -326,3 +326,4 @@ export async function flushQueue(transport: Transport) {
 // Example usage in React component:
 // const actor = buildActorFromUser({ id: userId, email, name });
 // await sendWithQueue([loginStatement(actor, sessionId)], fetchTransport("/api/xapi"));
+

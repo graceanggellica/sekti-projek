@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 export function useVideoProgress(slugOrId) {
   const [video, setVideo] = useState(null);
@@ -52,3 +52,4 @@ export function useVideoProgress(slugOrId) {
 
   return { video, students, statistics, loading, error };
 }
+

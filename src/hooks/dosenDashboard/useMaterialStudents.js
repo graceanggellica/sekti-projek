@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 export function useMaterialStudents(slug) {
   const [material, setMaterial] = useState(null);
@@ -45,3 +45,4 @@ export function useMaterialStudents(slug) {
 
   return { material, students, loading, error };
 }
+

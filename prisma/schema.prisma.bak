@@ -31,7 +31,7 @@ model users {
   eqMetrics                EqMetrics?
   eqMetricsHistory         EqMetricsHistory[]
   GamificationCodingRecord GamificationCodingRecord[]
-  GamificationQuizRecord   GamificationQuizRecord[]
+  gamification_quiz_records   gamification_quiz_records[]
   mahasiswa                mahasiswa?
   sessions                 Session[]                  @relation("UserSessions")
   UserGamification         UserGamification?
@@ -159,7 +159,7 @@ model Quiz {
   created_at             DateTime                 @default(now()) @db.Timestamptz(6)
   time_limit             Int?                     @map("time_limit")
   className              String?
-  GamificationQuizRecord GamificationQuizRecord[]
+  gamification_quiz_records gamification_quiz_records[]
   questions              QuizQuestion[]
   schedules              QuizSchedule[]
   attempts               UserQuizAttempt[]
@@ -705,7 +705,7 @@ model UserGamification {
   @@map("user_gamification")
 }
 
-model GamificationQuizRecord {
+model gamification_quiz_records {
   id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   user_id         String
   quiz_id         String

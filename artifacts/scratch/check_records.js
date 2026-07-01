@@ -2,14 +2,14 @@ const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 
 async function main() {
-  const quizRecCount = await prisma.gamificationQuizRecord.count();
+  const quizRecCount = await prisma.gamification_quiz_records.count();
   const codeRecCount = await prisma.gamificationCodingRecord.count();
   
-  console.log('GamificationQuizRecord Count:', quizRecCount);
+  console.log('gamification_quiz_records Count:', quizRecCount);
   console.log('GamificationCodingRecord Count:', codeRecCount);
 
   if (quizRecCount > 0) {
-    const sample = await prisma.gamificationQuizRecord.findFirst();
+    const sample = await prisma.gamification_quiz_records.findFirst();
     console.log('Quiz Record Sample:', sample);
   }
   
@@ -22,3 +22,5 @@ async function main() {
 main()
   .catch(e => console.error(e))
   .finally(async () => await prisma.$disconnect());
+
+

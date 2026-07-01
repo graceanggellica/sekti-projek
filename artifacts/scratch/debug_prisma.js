@@ -17,3 +17,5 @@ main()
     console.error('ERROR MESSAGE:', e.message);
   })
   .finally(async () => await prisma.$disconnect());
+
+

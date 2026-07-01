@@ -52,3 +52,4 @@ export function buildCompletionSummary(items = [], {
     notStarted,
   };
 }
+

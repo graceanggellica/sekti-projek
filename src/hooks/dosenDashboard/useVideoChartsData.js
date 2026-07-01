@@ -1,4 +1,4 @@
-﻿import { useMemo } from "react";
+import { useMemo } from "react";
 
 export function useVideoChartsData(students = []) {
   const classAggregates = useMemo(() => {
@@ -58,3 +58,4 @@ export function useVideoChartsData(students = []) {
 
   return { classAggregates, statusBreakdown };
 }
+

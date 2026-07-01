@@ -20,3 +20,4 @@ main().catch((e) => {
   console.error("❌ Gagal kirim:", e);
   process.exit(1);
 });
+
