@@ -42,9 +42,16 @@ async function getAuthenticatedContext() {
     console.warn("Database connection issue during student lookup:", dbErr.message);
   }
 
+  let normalizedClass = null;
+  if (mahasiswa?.className) {
+    const upper = mahasiswa.className.toUpperCase();
+    if (upper.includes("IT")) normalizedClass = "IT";
+    else if (upper.includes("DS")) normalizedClass = "DS";
+  }
+
   return {
     userId: user.id,
-    className: mahasiswa?.className || null,
+    className: normalizedClass,
   };
 }
 

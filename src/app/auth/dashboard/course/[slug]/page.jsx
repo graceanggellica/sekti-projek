@@ -451,8 +451,10 @@ export default function CourseDetailPage() {
         const slidesPromise = fetch(`/api/materials/${encodeURIComponent(slug)}/slides`, { cache: "no-store" }).then((res) => (res.ok ? res.json() : null)).catch(() => null);
         const manifestPromise = fetch(`/materials/${slug}/manifest.json`, { cache: "no-store" }).then((res) => (res.ok ? res.json() : null)).catch(() => null);
         const weeksPromise = fetch("/api/weeks", { cache: "no-store" }).then((res) => (res.ok ? res.json() : null)).catch(() => null);
+        const progressPromise = fetch(`/api/progress?material_slug=${encodeURIComponent(slug)}`, { cache: "no-store" }).then((res) => (res.ok ? res.json() : null)).catch(() => null);
 
-        const [slidesPayload, manifest, weeksPayload] = await Promise.all([slidesPromise, manifestPromise, weeksPromise]);
+        // Jalankan semua fetch secara paralel sekaligus
+        const [slidesPayload, manifest, weeksPayload, progressPayload] = await Promise.all([slidesPromise, manifestPromise, weeksPromise, progressPromise]);
         const materialFromApi = slidesPayload?.material ?? null;
 
         if (!manifest && !materialFromApi) throw new Error("Materi tidak ditemukan");
@@ -477,11 +479,7 @@ export default function CourseDetailPage() {
           }
         }
 
-        const progressRes = await fetch(`/api/progress?material_slug=${encodeURIComponent(slug)}`, { cache: "no-store" });
-        if (progressRes.ok) {
-          const { progress } = await progressRes.json();
-          if (progress?.completed) setIsCompleted(true);
-        }
+        if (progressPayload?.progress?.completed) setIsCompleted(true);
       } catch (e) {
         console.error("Failed to load course details:", e);
         setCourse(null);
@@ -491,6 +489,7 @@ export default function CourseDetailPage() {
     }
     loadCourseData();
   }, [slug]);
+
 
   useEffect(() => {
     if (!isReady || !deckRef.current) return;

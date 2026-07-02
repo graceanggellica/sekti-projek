@@ -65,10 +65,15 @@ export async function GET(request, { params }) {
     if (week.quiz) {
       let schedule = null;
       if (currentUser?.kelas) {
+        let normalizedQuizClass = null;
+        const upper = currentUser.kelas.toUpperCase();
+        if (upper.includes("IT")) normalizedQuizClass = "IT";
+        else if (upper.includes("DS")) normalizedQuizClass = "DS";
+
         schedule = await prisma.quizSchedule.findFirst({
           where: {
             quizId: week.quiz.id,
-            className: currentUser.kelas,
+            className: { in: [currentUser.kelas, normalizedQuizClass].filter(Boolean) },
           },
           select: {
             start_time: true,
@@ -111,79 +116,105 @@ export async function GET(request, { params }) {
 
     if (user?.id) {
       const userId = user.id;
-      const className = currentUser?.kelas || null;
-
-      if (week.material?.slug) {
-        const materialRow = await prisma.userMaterialProgress.findUnique({
-          where: { user_id_material_slug: { user_id: userId, material_slug: week.material.slug } },
-          select: { last_slide: true, total_slides: true, updated_at: true, completed_at: true },
-        });
-        if (materialRow) {
-          aggregates.materialProgress = {
-            material_slug: week.material.slug,
-            last_slide: Number.isFinite(materialRow.last_slide) ? materialRow.last_slide : 0,
-            total_slides: Number.isFinite(materialRow.total_slides) ? materialRow.total_slides : 0,
-            updated_at: materialRow.updated_at || null,
-            completed: Boolean(materialRow.completed_at),
-          };
-        }
+      const rawClassName = currentUser?.kelas || null;
+      let className = null;
+      if (rawClassName) {
+        const upper = rawClassName.toUpperCase();
+        if (upper.includes("IT")) className = "IT";
+        else if (upper.includes("DS")) className = "DS";
       }
 
-      if (week.video?.id) {
-        const videoRow = await prisma.userVideoProgress.findUnique({
-          where: { user_id_video_id: { user_id: userId, video_id: week.video.id } },
-          select: { completed_at: true, updated_at: true },
-        });
-        if (videoRow) {
-          aggregates.videoProgress = {
-            video_id: week.video.id,
-            completed: Boolean(videoRow.completed_at),
-            updated_at: videoRow.updated_at || null,
-          };
-        }
-      }
+      // Jalankan semua query secara paralel untuk mempercepat response
+      const [
+        materialRow,
+        videoRow,
+        quizAttemptsAll,
+        quizMetaRow,
+        feedbackRows,
+        codingTaskDefinition,
+      ] = await Promise.all([
+        week.material?.slug
+          ? prisma.userMaterialProgress.findUnique({
+              where: { user_id_material_slug: { user_id: userId, material_slug: week.material.slug } },
+              select: { last_slide: true, total_slides: true, updated_at: true, completed_at: true },
+            })
+          : Promise.resolve(null),
 
-      if (week.quiz?.id) {
-        const attemptsAll = await prisma.userQuizAttempt.findMany({
-          where: { user_id: userId, quiz_id: week.quiz.id },
+        week.video?.id
+          ? prisma.userVideoProgress.findUnique({
+              where: { user_id_video_id: { user_id: userId, video_id: week.video.id } },
+              select: { completed_at: true, updated_at: true },
+            })
+          : Promise.resolve(null),
+
+        week.quiz?.id
+          ? prisma.userQuizAttempt.findMany({
+              where: { user_id: userId, quiz_id: week.quiz.id },
+              orderBy: { created_at: "desc" },
+            })
+          : Promise.resolve([]),
+
+        week.quiz?.id
+          ? prisma.quiz.findUnique({
+              where: { id: week.quiz.id },
+              select: { id: true, time_limit: true, questions: { select: { id: true } } },
+            })
+          : Promise.resolve(null),
+
+        prisma.weekFeedback.findMany({
+          where: { user_id: userId, week_id: week.id },
           orderBy: { created_at: "desc" },
-        });
-        if (attemptsAll.length > 0) {
-          const submitted = attemptsAll.find((a) => a.status === "SUBMITTED") || attemptsAll[0];
-          aggregates.quizAttempt = {
-            ...submitted,
-            attemptCount: attemptsAll.length
-          };
-        }
+          select: { id: true, week_id: true, created_at: true, form_link: true, screenshot_url: true },
+        }),
 
-        const quizMeta = await prisma.quiz.findUnique({
-          where: { id: week.quiz.id },
-          select: {
-            id: true,
-            time_limit: true,
-            questions: { select: { id: true } },
+        prisma.codingTaskDefinition.findFirst({
+          where: { week_id: week.id },
+          include: {
+            questions: {
+              where: { OR: [{ className }, { className: null }] },
+              orderBy: { question_order: "asc" },
+              include: {
+                submissions: { where: { user_id: userId }, take: 1 },
+              },
+            },
           },
-        });
-        if (quizMeta) {
-          aggregates.quizMeta = {
-            id: quizMeta.id,
-            timeLimit: quizMeta.time_limit,
-            questionsCount: Array.isArray(quizMeta.questions) ? quizMeta.questions.length : 0,
-          };
-        }
+        }),
+      ]);
+
+      // Proses hasil material
+      if (materialRow) {
+        aggregates.materialProgress = {
+          material_slug: week.material.slug,
+          last_slide: Number.isFinite(materialRow.last_slide) ? materialRow.last_slide : 0,
+          total_slides: Number.isFinite(materialRow.total_slides) ? materialRow.total_slides : 0,
+          updated_at: materialRow.updated_at || null,
+          completed: Boolean(materialRow.completed_at),
+        };
       }
 
-      const feedbackRows = await prisma.weekFeedback.findMany({
-        where: { user_id: userId, week_id: week.id },
-        orderBy: { created_at: "desc" },
-        select: {
-          id: true,
-          week_id: true,
-          created_at: true,
-          form_link: true,
-          screenshot_url: true,
-        },
-      });
+      // Proses hasil video
+      if (videoRow) {
+        aggregates.videoProgress = {
+          video_id: week.video.id,
+          completed: Boolean(videoRow.completed_at),
+          updated_at: videoRow.updated_at || null,
+        };
+      }
+
+      // Proses hasil quiz attempt
+      if (quizAttemptsAll.length > 0) {
+        const submitted = quizAttemptsAll.find((a) => a.status === "SUBMITTED") || quizAttemptsAll[0];
+        aggregates.quizAttempt = { ...submitted, attemptCount: quizAttemptsAll.length };
+      }
+      if (quizMetaRow) {
+        aggregates.quizMeta = {
+          id: quizMetaRow.id,
+          timeLimit: quizMetaRow.time_limit,
+          questionsCount: Array.isArray(quizMetaRow.questions) ? quizMetaRow.questions.length : 0,
+        };
+      }
+
+      // Proses hasil feedback
       aggregates.feedbacks = feedbackRows.map((row) => ({
         id: row.id,
         week_id: row.week_id,
@@ -193,37 +224,15 @@ export async function GET(request, { params }) {
         screenshot_url: row.screenshot_url || null,
       }));
 
-      const codingTaskDefinition = await prisma.codingTaskDefinition.findFirst({
-        where: {
-          week_id: week.id,
-        },
-        include: {
-          questions: {
-            where: {
-              OR: [{ className }, { className: null }],
-            },
-            orderBy: { question_order: "asc" },
-            include: {
-              submissions: {
-                where: { user_id: userId },
-                take: 1,
-              },
-            },
-          },
-        },
-      });
-
+      // Proses coding task schedule (satu query setelah dapat ID coding task)
       let codingTaskSchedule = null;
-      if (codingTaskDefinition && className) {
+      if (codingTaskDefinition && rawClassName) {
         codingTaskSchedule = await prisma.codingTaskSchedule.findFirst({
           where: {
             coding_task_definition_id: codingTaskDefinition.id,
-            class_name: className,
+            class_name: { in: [rawClassName, className].filter(Boolean) },
           },
-          select: {
-            start_time: true,
-            deadline: true,
-          },
+          select: { start_time: true, deadline: true },
         });
       }
 

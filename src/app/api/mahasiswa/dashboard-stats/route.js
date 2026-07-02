@@ -48,6 +48,14 @@ export async function GET() {
       return NextResponse.json({ error: 'User not found in student records' }, { status: 404 });
     }
 
+    // Normalisasi kelas untuk query dengan Enum ClassType (IT / DS)
+    let normalizedClass = null;
+    if (user.kelas) {
+      const upper = user.kelas.toUpperCase();
+      if (upper.includes("IT")) normalizedClass = "IT";
+      else if (upper.includes("DS")) normalizedClass = "DS";
+    }
+
     // 0. Try real gamification first, compute from results if empty
     let realGamif = null;
     try {
@@ -184,7 +192,7 @@ export async function GET() {
           codingTaskDefinition: {
             include: {
               questions: {
-                where: { OR: [{ className: user.kelas }, { className: null }] },
+                where: { OR: [{ className: normalizedClass }, { className: null }] },
                 select: { id: true }
               }
             }
@@ -277,7 +285,7 @@ export async function GET() {
           select: {
             id: true, title: true,
             questions: {
-              where: { OR: [{ className: user.kelas }, { className: null }] },
+              where: { OR: [{ className: normalizedClass }, { className: null }] },
               select: { id: true }
             }
           }
@@ -301,11 +309,11 @@ export async function GET() {
         include: { material: { select: { title: true } } }
       }),
       prisma.quizSchedule.findMany({
-        where: user.kelas ? { className: user.kelas } : {},
+        where: user.kelas ? { className: { in: [user.kelas, normalizedClass].filter(Boolean) } } : {},
         include: { quiz: { select: { title: true } } }
       }),
       prisma.codingTaskSchedule.findMany({
-        where: user.kelas ? { class_name: user.kelas } : {}
+        where: user.kelas ? { class_name: { in: [user.kelas, normalizedClass].filter(Boolean) } } : {}
       })
     ]);
 
@@ -359,7 +367,7 @@ export async function GET() {
       if (w.quiz) {
         const attempt = quizAttempts.find(a => a.quiz_id === w.quiz.id);
         // Cari jadwal yang cocok dengan kelas user, atau ambil yang pertama sebagai fallback
-        let schedule = quizSchedules.find(s => s.quizId === w.quiz.id && s.className === user.kelas);
+        let schedule = quizSchedules.find(s => s.quizId === w.quiz.id && (s.className === user.kelas || s.className === normalizedClass));
         if (!schedule && user.kelas) {
           schedule = quizSchedules.find(s => s.quizId === w.quiz.id);
         } else if (!schedule) {
@@ -420,7 +428,7 @@ export async function GET() {
           s => allQIds.includes(s.question_id) && ["SUBMITTED", "GRADED"].includes(s.status)
         );
         const gamifRecord = codingRecords.find(r => r.week_id === w.id);
-        const schedule = codingSchedules.find(s => s.coding_task_definition_id === taskDef.id);
+        const schedule = codingSchedules.find(s => s.coding_task_definition_id === taskDef.id && (s.class_name === user.kelas || s.class_name === normalizedClass));
         const deadlineISO = schedule?.deadline ? new Date(schedule.deadline).toISOString() : null;
 
         const submittedQIds = new Set(submitted.map(s => s.question_id));
