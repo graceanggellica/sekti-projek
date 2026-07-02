@@ -38,13 +38,19 @@ export async function GET() {
       select: { className: true },
     });
     const userClassName = student?.className || null;
+    let normalizedClass = null;
+    if (userClassName) {
+      const upper = userClassName.toUpperCase();
+      if (upper.includes("IT")) normalizedClass = "IT";
+      else if (upper.includes("DS")) normalizedClass = "DS";
+    }
 
     // Ambil SEMUA definisi tugas dan soalnya
     const taskDefinitions = await prisma.codingTaskDefinition.findMany({
       include: {
         questions: {
           where: {
-            OR: [{ className: userClassName }, { className: null }],
+            OR: [{ className: normalizedClass }, { className: null }],
           },
           select: {
             id: true,

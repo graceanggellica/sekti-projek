@@ -37,6 +37,12 @@ export async function GET(request) {
       where: { user_id: user.id },
     });
     const userClassName = student?.className || null;
+    let normalizedClass = null;
+    if (userClassName) {
+      const upper = userClassName.toUpperCase();
+      if (upper.includes("IT")) normalizedClass = "IT";
+      else if (upper.includes("DS")) normalizedClass = "DS";
+    }
 
     const taskDefinition = await prisma.codingTaskDefinition.findFirst({
       where: {
@@ -47,7 +53,7 @@ export async function GET(request) {
       include: {
         questions: {
           where: {
-            OR: [{ className: userClassName }, { className: null }],
+            OR: [{ className: normalizedClass }, { className: null }],
           },
           orderBy: {
             question_order: "asc",

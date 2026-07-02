@@ -22,7 +22,6 @@ model users {
   kelas                       String?
   github                      String?
   group_id                    Int?
-  group                       groups?                       @relation(fields: [group_id], references: [id])
   created_at                  DateTime                      @default(now())
   performance                 PerformanceLevel?
   aiAssists                   AiAssist[]                    @relation("UserAiAssists")
@@ -43,6 +42,7 @@ model users {
   userMetricsHistory          UserMetricsHistory[]
   quizAttempts                UserQuizAttempt[]
   videoProgress               UserVideoProgress[]
+  group                       groups?                       @relation(fields: [group_id], references: [id])
   weekFeedbacks               WeekFeedback[]
   workspaces                  Workspace[]
   workspaceProjects           WorkspaceProject[]
@@ -102,19 +102,19 @@ model UserMaterialProgress {
 }
 
 model UserQuizAttempt {
-  id          String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  user_id     String
-  quiz_id     String
-  status      AttemptStatus @default(DRAFT)
-  score       Int?
-  correct     Int?
-  total       Int?
-  started_at  DateTime?
-  finished_at DateTime?
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id      String
+  quiz_id      String
+  status       AttemptStatus @default(DRAFT)
+  score        Int?
+  correct      Int?
+  total        Int?
+  started_at   DateTime?
+  finished_at  DateTime?
   user_answers Json?
-  created_at  DateTime      @default(now())
-  quiz        Quiz          @relation(fields: [quiz_id], references: [id], onDelete: Cascade, map: "user_quiz_attempts_quiz_fk")
-  user        users         @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  created_at   DateTime      @default(now())
+  quiz         Quiz          @relation(fields: [quiz_id], references: [id], onDelete: Cascade, map: "user_quiz_attempts_quiz_fk")
+  user         users         @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
   @@index([user_id, quiz_id], map: "user_quiz_attempts_user_quiz_idx")
   @@map("user_quiz_attempts")
@@ -431,7 +431,7 @@ model CodingTaskDefinition {
   week_id     Int                  @unique
   title       String
   description String?
-  deadline    DateTime?            @db.Timestamptz(6) 
+  deadline    DateTime?            @db.Timestamptz(6)
   week        Week                 @relation(fields: [week_id], references: [id], onDelete: Cascade)
   questions   CodingTaskQuestion[]
   schedules   CodingTaskSchedule[]
@@ -459,13 +459,13 @@ model CodingTaskQuestion {
 }
 
 model CodingTaskSchedule {
-  id                       String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                        String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   coding_task_definition_id String               @db.Uuid
-  class_name               String
-  start_time               DateTime             @db.Timestamptz(6)
-  deadline                 DateTime             @db.Timestamptz(6)
-  created_at               DateTime             @default(now()) @db.Timestamptz(6)
-  codingTaskDefinition     CodingTaskDefinition @relation(fields: [coding_task_definition_id], references: [id], onDelete: Cascade)
+  class_name                String
+  start_time                DateTime             @db.Timestamptz(6)
+  deadline                  DateTime             @db.Timestamptz(6)
+  created_at                DateTime             @default(now()) @db.Timestamptz(6)
+  codingTaskDefinition      CodingTaskDefinition @relation(fields: [coding_task_definition_id], references: [id], onDelete: Cascade)
 
   @@unique([coding_task_definition_id, class_name])
   @@map("coding_task_schedules")
@@ -761,6 +761,7 @@ model groups {
   name           String
   invite_code    String       @unique
   created_at     DateTime     @default(now())
+  class_type     ClassType?
   institution    institutions @relation(fields: [institution_id], references: [id], onDelete: Cascade)
   users          users[]
 

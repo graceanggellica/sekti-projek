@@ -55,7 +55,11 @@ export async function GET(request) {
         role: "MAHASISWA",
         kelas: userClass,
       },
-      include: {
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        kelas: true,
         mahasiswa: {
           select: {
             nim: true,

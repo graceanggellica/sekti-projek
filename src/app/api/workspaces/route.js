@@ -89,7 +89,14 @@ async function getAuthenticatedSession() {
   return { 
     user, 
     role: record?.role || null,
-    className: record?.mahasiswa?.className || null
+    className: (() => {
+      const raw = record?.mahasiswa?.className || null;
+      if (!raw) return null;
+      const upper = raw.toUpperCase();
+      if (upper.includes('IT')) return 'IT';
+      if (upper.includes('DS')) return 'DS';
+      return raw;
+    })()
   };
 }
 

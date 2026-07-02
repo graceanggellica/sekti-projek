@@ -21,7 +21,7 @@ export default function RegisterForm({ agreed, open }) {
 
   // State untuk validasi kode invitation
   const [inviteStatus, setInviteStatus] = useState<"idle" | "checking" | "valid" | "invalid">("idle");
-  const [inviteInfo, setInviteInfo] = useState<{ groupName: string; institutionName: string; groupId: number } | null>(null);
+  const [inviteInfo, setInviteInfo] = useState<{ groupName: string; institutionName: string; groupId: number; classType: string | null } | null>(null);
 
   const { trackUserRegistered, trackRegistrationFailure, trackInteraction, trackInputChange } = useXapiTracking();
   const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
@@ -98,6 +98,7 @@ export default function RegisterForm({ agreed, open }) {
         setInviteInfo({
           groupId: result.groupId,
           groupName: result.groupName,
+          classType: result.classType || null,
           institutionName: result.institutionName,
         });
         form.setFieldValue("group_id", result.groupId);
@@ -289,6 +290,11 @@ export default function RegisterForm({ agreed, open }) {
                         <Text size="xs" c="teal.7">
                           Kamu akan masuk ke: <strong>{inviteInfo.institutionName}</strong> — <strong>{inviteInfo.groupName}</strong>
                         </Text>
+                        {inviteInfo.classType && (
+                          <Text size="xs" c="teal.7" mt={2}>
+                            Kelas: <strong>Kelas {inviteInfo.classType}</strong>
+                          </Text>
+                        )}
                       </Box>
                     </Box>
                   )}

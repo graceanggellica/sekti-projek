@@ -11,7 +11,7 @@ export async function POST(req) {
 
         const { data, error } = await supabaseServer
             .from("groups")
-            .select("id, name, institution_id, institutions(name)")
+            .select("id, name, class_type, institution_id, institutions(name)")
             .eq("invite_code", code.trim())
             .single();
 
@@ -23,6 +23,7 @@ export async function POST(req) {
             valid: true,
             groupId: data.id,
             groupName: data.name,
+            classType: data.class_type || null,
             institutionName: data.institutions?.name || "",
         }), { status: 200 });
 

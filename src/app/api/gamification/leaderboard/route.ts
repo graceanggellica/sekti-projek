@@ -16,7 +16,11 @@ export async function GET(request: Request) {
       db.users.findMany({
         where: whereClause,
         take: limit,
-        include: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          kelas: true,
           mahasiswa: {
             select: { avatarDataUrl: true }
           },

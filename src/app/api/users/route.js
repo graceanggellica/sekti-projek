@@ -32,7 +32,7 @@ export async function POST(req) {
     // Cek kode invitation di tabel groups
     const { data: groupData, error: groupError } = await supabaseServer
       .from("groups")
-      .select("id, name, institution_id, institutions(name)")
+      .select("id, name, class_type, institution_id, institutions(name)")
       .eq("invite_code", invitationCode.trim())
       .single();
 
@@ -41,6 +41,8 @@ export async function POST(req) {
     }
 
     const resolvedGroupId = groupData.id;
+    // Ambil class_type dari grup (IT / DS / null)
+    const groupClassType = groupData.class_type || null;
 
     // === VALIDASI INPUT ===
     if (!name || name.trim().length < 3) {
@@ -87,9 +89,10 @@ export async function POST(req) {
             email,
             password: hashedPassword,
             role: role === "dosen" ? "DOSEN" : role === "admin" ? "ADMIN" : "MAHASISWA",
-            kelas: role === "mahasiswa" ? className || null : null,
+            // Kelas otomatis diambil dari group (kode invitation)
+            kelas: role === "mahasiswa" ? groupClassType : null,
             github: role === "mahasiswa" ? github || null : null,
-            group_id: resolvedGroupId, // ← simpan group_id dari kode invitation
+            group_id: resolvedGroupId,
           },
         });
 
@@ -101,7 +104,8 @@ export async function POST(req) {
               user_id: authData.user.id,
               major: major || null,
               semester: semester !== undefined && semester !== null ? Number(semester) : null,
-              className: className || null,
+              // className otomatis dari kode invitation (IT/DS)
+              className: groupClassType,
               faculty: faculty || null,
               phone: phone || null,
             },

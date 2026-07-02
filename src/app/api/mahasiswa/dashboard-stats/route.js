@@ -65,9 +65,35 @@ export async function GET() {
     }
 
     const [allQuizAttempts, allCodingSubmissions, allMatProgress] = await Promise.all([
-      prisma.userQuizAttempt.findMany({ where: { user_id: userId } }),
-      prisma.codingTaskSubmission.findMany({ where: { user_id: userId } }),
-      prisma.userMaterialProgress.findMany({ where: { user_id: userId, completed_at: { not: null } } })
+      prisma.userQuizAttempt.findMany({
+        where: { user_id: userId },
+        select: {
+          quiz_id: true,
+          status: true,
+          created_at: true,
+          started_at: true,
+          finished_at: true,
+          score: true
+        }
+      }),
+      prisma.codingTaskSubmission.findMany({
+        where: { user_id: userId },
+        select: {
+          question_id: true,
+          grade: true,
+          submitted_at: true,
+          created_at: true,
+          status: true
+        }
+      }),
+      prisma.userMaterialProgress.findMany({
+        where: { user_id: userId, completed_at: { not: null } },
+        select: {
+          material_slug: true,
+          completed_at: true,
+          last_slide: true
+        }
+      })
     ]);
 
     let gamificationStats;
@@ -182,7 +208,12 @@ export async function GET() {
     const [totalMaterials, progressMaterials, workflowWeeks, videoProgressRecords, weekFeedbackRecords] = await Promise.all([
       prisma.material.count(),
       prisma.userMaterialProgress.findMany({
-        where: { user_id: userId }
+        where: { user_id: userId },
+        select: {
+          material_slug: true,
+          completed_at: true,
+          last_slide: true
+        }
       }),
       prisma.week.findMany({
         include: {
@@ -202,7 +233,13 @@ export async function GET() {
         },
         orderBy: [{ order: 'asc' }, { id: 'asc' }]
       }),
-      prisma.userVideoProgress.findMany({ where: { user_id: userId } }),
+      prisma.userVideoProgress.findMany({
+        where: { user_id: userId },
+        select: {
+          video_id: true,
+          completed_at: true
+        }
+      }),
       prisma.weekFeedback.findMany({ where: { user_id: userId }, select: { week_id: true } }),
     ]);
 
@@ -298,15 +335,47 @@ export async function GET() {
       prisma.gamification_coding_records.findMany({ where: { user_id: userId } }),
       prisma.userQuizAttempt.findMany({
         where: { user_id: userId, status: "SUBMITTED" },
+        select: {
+          quiz_id: true,
+          status: true,
+          score: true,
+          finished_at: true
+        },
         orderBy: { created_at: 'desc' }
       }),
       prisma.codingTaskSubmission.findMany({
         where: { user_id: userId },
-        include: { question: { include: { taskDefinition: { select: { title: true, week_id: true } } } } }
+        select: {
+          question_id: true,
+          status: true,
+          grade: true,
+          submitted_at: true,
+          created_at: true,
+          updated_at: true,
+          question: {
+            select: {
+              taskDefinition: {
+                select: {
+                  title: true,
+                  week_id: true
+                }
+              }
+            }
+          }
+        }
       }),
       prisma.userMaterialProgress.findMany({
         where: { user_id: userId },
-        include: { material: { select: { title: true } } }
+        select: {
+          material_slug: true,
+          completed_at: true,
+          material: {
+            select: {
+              title: true,
+              slug: true
+            }
+          }
+        }
       }),
       prisma.quizSchedule.findMany({
         where: user.kelas ? { className: { in: [user.kelas, normalizedClass].filter(Boolean) } } : {},
@@ -536,6 +605,10 @@ export async function GET() {
       if (matSlugs.length > 0) {
         const xapiRows = await prisma.xapiStatement.findMany({
           where: { user_id: userId, object_id: { in: matSlugs } },
+          select: {
+            object_id: true,
+            timestamp: true
+          },
           orderBy: { timestamp: 'asc' }
         });
 
