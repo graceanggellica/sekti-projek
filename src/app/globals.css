@@ -84,3 +84,16 @@ html {
 .reveal .slides > section.future {
   visibility: visible;
 }
+
+/* ============================================
+   AI Error Block Decoration (Inline Editor)
+   ============================================ */
+.ai-error-block-line {
+  background-color: rgba(239, 68, 68, 0.15) !important;
+  border-left: 3px solid #ef4444 !important;
+}
+
+.ai-error-glyph {
+  background-color: #ef4444 !important;
+  width: 3px !important;
+}

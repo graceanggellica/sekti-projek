@@ -249,9 +249,8 @@ export function useWorkspaceEditorState(options = {}) {
     const model = targetModel || editorRef.current?.getModel();
     if (!model) return;
 
-    // Set standard markers (squiggles)
+    // Set standard markers (squiggles) — dinonaktifkan, tidak pakai squiggly/segitiga
     const monacoMarkers = markers.map(m => {
-      // 8 = Error, 4 = Warning, 2 = Info, 1 = Hint
       const severity = m.severity || 8;
       const line = m.lineNumber;
 
@@ -279,11 +278,37 @@ export function useWorkspaceEditorState(options = {}) {
 
     try {
       if (monacoRef.current?.editor) {
-        monacoRef.current.editor.setModelMarkers(model, "ai-feedback", monacoMarkers);
-        console.log(`[AI] Markers set: ${monacoMarkers.length} issues found.`);
+        // Kosongkan markers agar squiggly dan segitiga tidak muncul
+        monacoRef.current.editor.setModelMarkers(model, "ai-feedback", []);
       }
     } catch (err) {
       console.error("[AI] Gagal setModelMarkers:", err);
+    }
+
+    // Block decoration merah — hanya highlight baris, tanpa teks inline
+    try {
+      const editor = editorRef.current;
+      if (editor && monacoRef.current) {
+        const decorations = markers.map(m => {
+          const line = m.lineNumber;
+          return {
+            range: new monacoRef.current.Range(line, 1, line, 1),
+            options: {
+              isWholeLine: true,
+              className: "ai-error-block-line",
+              glyphMarginClassName: "ai-error-glyph",
+            },
+          };
+        });
+
+        if (!editor._aiErrorDecorationIds) editor._aiErrorDecorationIds = [];
+        editor._aiErrorDecorationIds = editor.deltaDecorations(
+          editor._aiErrorDecorationIds,
+          decorations
+        );
+      }
+    } catch (err) {
+      console.error("[AI] Gagal apply block decorations:", err);
     }
 
     // Auto-scroll to the first error if exists

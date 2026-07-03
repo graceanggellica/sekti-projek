@@ -168,61 +168,8 @@ export function EditorPane() {
     });
 
 
-    // Plugin Hover AI
-    monaco.languages.registerHoverProvider("java", {
-      provideHover: async (model, position) => {
-        const markers = monaco.editor.getModelMarkers({ resource: model.uri });
-        const marker = markers.find(
-          (m) =>
-            position.lineNumber >= m.startLineNumber &&
-            position.lineNumber <= m.endLineNumber
-        );
-
-        if (!marker) return null;
-
-        try {
-          const res = await fetch("/api/ai/feedback", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              type: "chat",
-              language: "java",
-              code: model.getValue(),
-              question: `Jelaskan error ini secara singkat dan berikan solusinya dalam 2-3 kalimat saja, gunakan bahasa Indonesia yang mudah dipahami pelajar SMK. Jelaskan penyebabnya, barisnya, dan bagaimana memperbaikinya: "${marker.message}" pada baris ${marker.startLineNumber}`,
-              history: [],
-            }),
-          });
-
-          const data = await res.json();
-          const aiExplanation = (data.response || "").trim();
-          const explanationText = aiExplanation || `AI belum bisa menjelaskan sekarang. Error: ${marker.message}`;
-
-          return {
-            range: new monaco.Range(
-              marker.startLineNumber,
-              marker.startColumn,
-              marker.endLineNumber,
-              marker.endColumn
-            ),
-            contents: [
-              { value: `💡 **Saran AI:**\n\n${explanationText}` }
-            ]
-          };
-        } catch {
-          return {
-            range: new monaco.Range(
-              marker.startLineNumber,
-              marker.startColumn,
-              marker.endLineNumber,
-              marker.endColumn
-            ),
-            contents: [
-              { value: "💡 *AI sedang tidak tersedia saat ini.*" },
-            ],
-          };
-        }
-      },
-    });
+    // Plugin Hover AI — dinonaktifkan (sembunyikan "Saran AI" tooltip)
+    // monaco.languages.registerHoverProvider("java", { ... });
 
     // Plugin Monacopilot untuk Autocomplete AI (Tab to complete)
     const completion = registerCompletion(monaco, editor, {
@@ -865,25 +812,10 @@ export function EditorPane() {
                     overflow: "hidden"
                   }}
                 >
-                  <Box style={{ position: "absolute", top: "50%", transform: "translateY(-50%)", right: 24, mixBlendMode: "multiply", zIndex: 10 }}>
-                    <motion.div
-                      drag
-                      dragConstraints={errorBoxRef}
-                      whileHover={{ scale: 1.05 }}
-                      whileDrag={{ scale: 1.1, cursor: "grabbing" }}
-                      style={{ cursor: "grab" }}
-                    >
-                      <AnimatedErrorLaptop />
-                    </motion.div>
-                  </Box>
-
                   <Group gap="xs" mb="sm" style={{ zIndex: 1, position: "relative" }}>
-                    <Box style={{ background: "#ef4444", borderRadius: "50%", padding: 2, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                      <IconX size={14} color="white" stroke={3} />
-                    </Box>
                     <Text fw={800} c="#ef4444" size="sm">Errors:</Text>
                   </Group>
-                  <ScrollArea style={{ flex: 1, zIndex: 1, position: "relative", paddingRight: "140px" }}>
+                  <ScrollArea style={{ flex: 1, zIndex: 1, position: "relative" }}>
                     <Code
                       block
                       styles={{
