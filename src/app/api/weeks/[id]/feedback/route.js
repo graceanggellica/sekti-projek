@@ -66,7 +66,8 @@ export async function GET(request, context) {
 
     const feedbacks = await prisma.weekFeedback.findMany({
       where: { week_id: week.id },
-      select: { id: true, user_id: true, note: true, screenshot_url: true, screenshot_data_url: true, created_at: true },
+      select: { id: true, user_id: true, note: true, screenshot_url: true, created_at: true },
+      // screenshot_data_url dikecualikan — kolom base64 besar, sumber egress
     });
 
     const feedbackMap = new Map();
@@ -92,7 +93,7 @@ export async function GET(request, context) {
         status: feedback ? "COMPLETED" : "NOT_STARTED",
         feedbackId: feedback?.id || null,
         note: feedback?.note || null,
-        screenshotUrl: normalizeScreenshot(feedback?.screenshot_url, feedback?.screenshot_data_url),
+        screenshotUrl: normalizeScreenshot(feedback?.screenshot_url, null),
         submittedAt: feedback?.created_at || null,
       };
     });

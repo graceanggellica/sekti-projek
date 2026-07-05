@@ -26,14 +26,16 @@ export async function GET() {
       roleProfile = await withPrismaRetry((db) =>
         db.mahasiswa.findUnique({
           where: { user_id: authUser.id },
-          select: { nim: true, major: true, semester: true, className: true, faculty: true, phone: true, avatarDataUrl: true },
+          // avatarDataUrl dikecualikan — kolom base64 besar, sumber egress
+          select: { nim: true, major: true, semester: true, className: true, faculty: true, phone: true },
         })
       );
     } else if (core.role === "DOSEN") {
       roleProfile = await withPrismaRetry((db) =>
         db.dosen.findUnique({
           where: { user_id: authUser.id },
-          select: { nidn: true, jabatan: true, departemen: true, phone: true, avatarDataUrl: true },
+          // avatarDataUrl dikecualikan — kolom base64 besar, sumber egress
+          select: { nidn: true, jabatan: true, departemen: true, phone: true },
         })
       );
     }
@@ -46,7 +48,7 @@ export async function GET() {
       kelas: core.kelas,
       github: core.github,
       full_name: core.name ?? authUser?.user_metadata?.name ?? null,
-      avatarDataUrl: roleProfile?.avatarDataUrl ?? null,
+      avatarDataUrl: null, // Kolom dikosongkan untuk mengurangi egress
       phone: roleProfile?.phone ?? null,
       nim: roleProfile?.nim ?? null,
       major: roleProfile?.major ?? null,

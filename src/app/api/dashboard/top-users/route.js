@@ -63,7 +63,7 @@ export async function GET(request) {
         mahasiswa: {
           select: {
             nim: true,
-            avatarDataUrl: true,
+            // avatarDataUrl dikecualikan — kolom base64 besar, sumber egress
           },
         },
       },

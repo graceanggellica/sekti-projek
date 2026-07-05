@@ -4,7 +4,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { useWorkspaceEditorContext } from "./dashboard/workspace/editor/WorkspaceEditorProvider";
+import { useWorkspaceEditorContextSafe } from "./dashboard/workspace/editor/WorkspaceEditorProvider";
 import { CustomAILogo } from "./dashboard/workspace/editor/CustomAILogo";
 import { IconRobot } from "@tabler/icons-react";
 import { useUser } from "../hooks/useUser";
@@ -115,7 +115,7 @@ function MdContent({ content, onApplyCode }) {
 
 // ─── Conversational Chat Tab ────────────────────────────────────────────────
 function ConversationalChat({ language, code, user: propUser, cursorLine }) {
-  const context = useWorkspaceEditorContext();
+  const context = useWorkspaceEditorContextSafe();
   const contextAvailable = !!context;
 
   const {

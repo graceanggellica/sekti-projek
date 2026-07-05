@@ -46,12 +46,14 @@ export default async function AppNavbar() {
     if (core.role === 'MAHASISWA') {
       roleProfile = await prisma.mahasiswa.findUnique({
         where: { user_id: authUser.id },
-        select: { nim: true, major: true, semester: true, className: true, faculty: true, phone: true, avatarDataUrl: true },
+        // avatarDataUrl dikecualikan — kolom base64 besar, sumber egress
+        select: { nim: true, major: true, semester: true, className: true, faculty: true, phone: true },
       });
     } else if (core.role === 'DOSEN') {
       roleProfile = await prisma.dosen.findUnique({
         where: { user_id: authUser.id },
-        select: { nidn: true, jabatan: true, departemen: true, phone: true, avatarDataUrl: true },
+        // avatarDataUrl dikecualikan — kolom base64 besar, sumber egress
+        select: { nidn: true, jabatan: true, departemen: true, phone: true },
       });
     }
 
@@ -63,7 +65,7 @@ export default async function AppNavbar() {
       role: core.role?.toLowerCase(),
       kelas: core.kelas,
       github: core.github,
-      avatarDataUrl: roleProfile?.avatarDataUrl ?? null,
+      avatarDataUrl: null, // Dikosongkan untuk mengurangi egress
       phone: roleProfile?.phone ?? null,
       nim: roleProfile?.nim ?? null,
       major: roleProfile?.major ?? null,

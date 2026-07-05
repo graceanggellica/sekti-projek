@@ -22,7 +22,7 @@ export async function GET(request: Request) {
           email: true,
           kelas: true,
           mahasiswa: {
-            select: { avatarDataUrl: true }
+            select: { avatarDataUrl: false }
           },
           user_gamification: true
         }

@@ -191,3 +191,8 @@ export function useWorkspaceEditorContext() {
   }
   return context;
 }
+
+// Versi aman yang tidak throw error — untuk komponen yang bisa berjalan di luar provider
+export function useWorkspaceEditorContextSafe() {
+  return useContext(WorkspaceEditorContext) ?? null;
+}
